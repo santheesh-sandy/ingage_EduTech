@@ -1,0 +1,234 @@
+# InGage EduTech — Frontend Web Platform
+
+A modern, high-performance, completely **Frontend-Only** web application for **InGage EduTech**, built with **React**, **JavaScript**, and **Vite**.
+
+All navigation, interactive course exploration, Center of Excellence blueprints, careers/internship portals, hackathons, webinar registration showcases, and enquiry forms operate entirely client-side using React state, component architecture, and local data modules.
+
+---
+
+## 📁 Repository Structure
+
+```text
+ingage-edutech/
+│
+├── public/                       # Static public assets (images, logos, videos)
+│   ├── assets/
+│   │   ├── brand/                # InGage logos and brand badges
+│   │   └── ...
+│   └── videos/                   # Masterclass and media assets
+│
+├── src/                          # Application source code
+│   ├── assets/                   # Local media and SVGs
+│   ├── components/               # Reusable modular UI components
+│   │   ├── About/                # About sections & features
+│   │   ├── apply/                # Unified multi-journey application modals & forms
+│   │   ├── Careers/              # Job cards, category filters & JobDetailModal
+│   │   ├── common/               # Shared components
+│   │   ├── Courses/              # Course catalogs, search, filters & CourseDetailModal
+│   │   ├── Footer/               # Corporate responsive footer
+│   │   ├── Hackathons/           # Hackathon showcase & challenge tracks
+│   │   ├── internship/           # Internship domains & application modals
+│   │   ├── legal/                # Legal modal & subcomponents
+│   │   ├── CoESetupModal.jsx     # Institutional ₹1.5 Cr CoE Blueprint modal
+│   │   ├── Navbar.jsx            # Sticky navigation with course dropdowns & login UI
+│   │   └── ...
+│   ├── data/                     # Local data stores & static content
+│   │   ├── aboutData.js          # About Us content, leadership & vision
+│   │   ├── applyData.js          # Unified candidate journeys & roles
+│   │   ├── approvedData.js       # CoE domains, stats & certified credentials
+│   │   ├── careersData.js        # Career openings & role specifications
+│   │   ├── contactData.js        # Contact details & office info
+│   │   ├── coursesData.js        # Google & InGage certified course tracks
+│   │   ├── hackathons.js         # National hackathons & challenges
+│   │   ├── internshipData.js     # Structured engineering internships
+│   │   ├── legalContent.js       # Privacy Policy & Terms and Conditions
+│   │   └── webinarData.js        # Career Readiness Masterclass data & video script
+│   ├── i18n/                     # Internationalization configuration & translations
+│   ├── pages/                    # Page components
+│   │   ├── AboutUs.jsx           # Dedicated About Us page
+│   │   ├── Apply.jsx             # Dedicated Apply Now talent portal
+│   │   ├── CareersPage.jsx       # Dedicated Careers & Opportunities page
+│   │   ├── CenterOfExcellence.jsx# Dedicated CoE Lab infrastructure page
+│   │   ├── ContactUs.jsx         # Dedicated Contact Us & institutional enquiry
+│   │   ├── CoursesPage.jsx       # Dedicated Courses & Certifications catalog
+│   │   ├── Hackathons.jsx        # Dedicated Hackathons & challenges page
+│   │   ├── InternshipPage.jsx    # Dedicated Internship Experience page
+│   │   ├── PrivacyPolicy.jsx     # Privacy Policy portal
+│   │   ├── TermsAndConditions.jsx# Terms & Conditions portal
+│   │   └── WebinarPage.jsx       # Live Career Readiness Masterclass page
+│   ├── config/site.js            # Company details, official email, portal login URL, policy links
+│   ├── programs/                 # Scripts & styles for the Google Certified Career Programs pages
+│   ├── styles/                   # Design system tokens & utility stylesheets
+│   ├── utils/                    # Frontend helpers (form delivery, navigation)
+│   ├── App.jsx                   # Main layout and client-side page router
+│   ├── main.jsx                  # React DOM entrypoint
+│   └── index.css                 # Global styling & responsive typography
+│
+├── index.html                    # Single-Page Application HTML5 template
+├── google-certified-career-programs/   # Static "Google Certified Career Programs" pages
+│   ├── index.html                #   Programs landing page (Tailwind CSS)
+│   └── <program>/index.html      #   Registration pages: generative-ai, cloud-computing-foundations,
+│                                 #   cloud-engineering, data-analytics, cyber-security
+├── tailwind.config.js            # Tailwind config (programs landing page only)
+├── vite.config.js                # Vite bundler configuration (multi-page build)
+├── package.json                  # Frontend dependencies and npm scripts
+└── README.md                     # Project documentation
+```
+
+---
+
+## 🛠️ Technology Stack
+
+- **Framework**: [React 19](https://react.dev/)
+- **Build Tool / Bundler**: [Vite 6](https://vitejs.dev/)
+- **Language**: JavaScript (ES Modules)
+- **Icons**: [Lucide React](https://lucide.dev/)
+- **Localization**: [i18next](https://www.i18next.com/) & `react-i18next`
+- **Styling**: Vanilla CSS3 with responsive fluid design tokens & modern aesthetics
+- **Architecture**: Static frontend (no backend or database). Form submissions go to a hosted form service you configure — see [Forms](#-forms).
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+- **Node.js** >= 18.18
+- **npm** >= 9.0.0
+
+### 1. Installation
+Install all frontend dependencies:
+```bash
+npm install
+```
+
+### 2. Development Server
+Start the local Vite development server:
+```bash
+npm run dev
+```
+Open your browser and visit: `http://localhost:5173`
+
+### 3. Production Build
+Generate optimized, minified production assets:
+```bash
+npm run build
+```
+The production bundle will be output to the `dist/` directory.
+
+### 4. Preview Production Build
+Preview the generated production build locally:
+```bash
+npm run preview
+```
+
+---
+
+## 🌐 Features & Frontend Behavior
+
+- **Navigation & Routing**:
+  - Sticky header navigation with dropdowns for Google-Certified and InGage-Certified courses.
+  - Client-side routing with instant top scroll positioning. Each page is loaded on demand (code-split) and unknown URLs show a 404 page.
+  - UI-only login button.
+- **Course Catalog & Filtering**:
+  - In-memory search and multi-category filtering (Google Cloud, AI/ML, AR/VR, Data Analytics, Cybersecurity).
+  - Interactive Course Detail modal with hands-on lab highlights and enrollment request state.
+- **Center of Excellence (CoE)**:
+  - 6 CoE laboratory domains and interactive CoE Blueprint Setup Modal.
+- **Careers & Opportunities**:
+  - Searchable job opportunities with domain and experience-level filters.
+  - Direct job application flow with client-side form validation and success confirmation.
+- **Internships & Hackathons**:
+  - Structured engineering tracks, project highlights, cash prize hackathons, and immersion application modals.
+- **Career Readiness Masterclass (Webinar)**:
+  - Video showcase, 4-pillar recruiter strategy blueprint, and QR code registration link.
+- **Contact Us & Institutional Inquiries**:
+  - Department desks, interactive office map, and client-validated inquiry forms with immediate visual confirmation.
+- **Responsive Layout**:
+  - Fluid mobile-first grid supporting small mobile (320px+), mobile (375px+), tablet (768px+), and desktop (992px+).
+
+---
+
+## 📨 Forms
+
+All forms — Contact, Apply, Careers job application, Internship application, Course enquiry, CoE blueprint request and the five Google program registration forms — share `src/utils/formSubmit.js`.
+
+1. Create a form at a hosted form service such as [Formspree](https://formspree.io) or [Web3Forms](https://web3forms.com). File attachments (resumes, proposals) usually need a paid plan.
+2. Copy `.env.example` to `.env` and set `VITE_FORM_ENDPOINT` to the form's POST URL. Set `VITE_FORM_ACCESS_KEY` only if your provider needs it (for example, Web3Forms).
+3. Rebuild. In Netlify or Vercel, add the same variables under the project's environment settings instead of committing `.env`.
+
+If `VITE_FORM_ENDPOINT` is empty, forms open the visitor's email app pre-filled to the official address in `src/config/site.js` (info@ingageedutech.com), so no enquiry is silently lost.
+
+### Program registration payments
+
+The ₹499 program registration pages collect the student's details and send them like any other form. There is no payment gateway in the site itself:
+
+- Set `VITE_PROGRAM_PAYMENT_URL` to an **https** payment page (for example a Razorpay or PayU payment link) and students are taken there right after registering. The submit button then reads "Submit & Proceed to Payment".
+- Leave it empty and the button reads "Submit Registration"; students are told the team will send the payment details on WhatsApp/email.
+
+See [Payment Gateway Readiness](#-payment-gateway-readiness) for the full setup.
+
+Each form validates input, limits field lengths, accepts only PDF/DOC/DOCX uploads up to 10MB, and includes a hidden honeypot field to filter spam bots.
+
+---
+
+## 💳 Payment Gateway Readiness
+
+The site includes everything Indian payment gateways (Razorpay, PayU, Cashfree, CCAvenue, PhonePe) check during merchant website verification:
+
+| Requirement | Where |
+| --- | --- |
+| Privacy Policy | `/privacy-policy` (includes payment data handling and Grievance Officer) |
+| Terms & Conditions | `/terms-and-conditions` (pricing, payments, taxes, governing law, grievance redressal) |
+| Cancellation & Refund Policy | `/cancellation-and-refund-policy` |
+| Shipping & Delivery Policy | `/shipping-and-delivery-policy` (digital service delivery timelines) |
+| Contact details (legal name, address, phone, email) | `/contact-us`, every policy page and every footer |
+| Products with prices in INR | `/google-certified-career-programs/` and each registration page (₹499, GST inclusive) |
+| Policy acceptance at checkout | Consent line with links under every registration button |
+
+All policy pages are linked from the footer of every page (main site, legal pages and program pages).
+
+### Before you apply
+
+1. **Confirm the business details** in `src/config/site.js` (`COMPANY`): the registered company name, address, phone and email must match your KYC documents exactly. Add your GSTIN/CIN if you want them shown, and the Grievance Officer's name.
+2. **Review the policy wording** in `src/data/legalContent.js` — especially the refund window (7 days / before program access), refund timelines and delivery timelines — and adjust to what your business will honour.
+3. Deploy on your own domain with HTTPS, then submit the website URL to the payment gateway.
+
+### Connecting the payment gateway
+
+- **Payment link / payment page (no backend needed):** create a ₹499 payment page in the gateway dashboard and set `VITE_PROGRAM_PAYMENT_URL` to it. Students are sent there after they register.
+- **Return pages:** in the gateway dashboard set the redirect URLs to `https://<your-domain>/payment-success` and `https://<your-domain>/payment-failed`. These pages show the payment reference the gateway passes back (for example `razorpay_payment_id`), are excluded from search engines, and link to support and the refund policy. Gateways that post the result with an HTTP POST (for example PayU's surl/furl) need a small server-side endpoint instead, because this is a static site.
+- **Embedded checkout (e.g. Razorpay Checkout.js):** requires a backend to create orders and verify payment signatures with your secret key — never put the secret key in this frontend. You will also need to add the gateway's domains to the Content-Security-Policy in `public/_headers` and `vercel.json` (for Razorpay: `script-src https://checkout.razorpay.com`, `frame-src https://api.razorpay.com https://checkout.razorpay.com`).
+
+---
+
+## 🎓 Google Certified Career Programs
+
+These pages live at `/google-certified-career-programs/` and are plain HTML + vanilla JS built by Vite alongside the React app (see `build.rollupOptions.input` in `vite.config.js`). They are linked from the Courses menu, the footer and the homepage search.
+
+- The landing page uses Tailwind CSS, compiled at build time from `src/programs/landing.css` (only this page loads Tailwind).
+- Each registration page has its own `style.css` next to its `index.html`, plus the shared `src/programs/registration-shared.css` and `src/programs/registration.js`.
+- Icons are inline SVG (no icon web font). Program images are in `public/assets/programs/`.
+- Fonts: Apple devices use their built-in San Francisco font; other devices use Inter Tight from Google Fonts.
+
+---
+
+## ☁️ Deployment
+
+`npm run build` outputs a static site to `dist/`. Hashed JS and CSS go to `dist/static/` and can be cached forever.
+
+- **Netlify / Cloudflare Pages**: build command `npm run build`, publish directory `dist`. `public/_redirects` handles client-side routes, and `public/_headers` sets the security headers (CSP, HSTS, X-Frame-Options, etc.) and cache rules.
+- **Vercel**: `vercel.json` sets the build, the SPA rewrite, the security headers and the cache rules.
+- **Other hosts (Nginx, S3, etc.)**: serve `index.html` for unknown paths and copy the headers from `public/_headers`.
+
+If you embed third-party content later (analytics, chat widgets, YouTube), add its domains to the `Content-Security-Policy` in both `public/_headers` and `vercel.json`.
+
+### Media guidelines
+- Keep photos at a maximum of 1600px wide, as progressive JPEG or WebP at ~75% quality (usually 100–250KB).
+- Encode background videos as H.264 MP4 at 720p–1280px with the audio track removed and `+faststart`. Give every video a `poster` image.
+- Use web-safe file names (lowercase, hyphens, no spaces).
+
+---
+
+## 👥 Contributors & Maintainers
+- **InGage EduTech Team**
+- **Repository**: [ABINESH-GANESH/Ingage-Edutech](https://github.com/ABINESH-GANESH/Ingage-Edutech)
