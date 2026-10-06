@@ -1,15 +1,17 @@
 import React, { useState } from "react";
 import {
   Eye,
-  GraduationCap,
-  Cpu,
-  Building2,
-  Wrench,
-  Briefcase,
   UserCheck,
   ArrowRight,
   CheckCircle2,
 } from "lucide-react";
+import {
+  PillarEducationLogo,
+  PillarTechnologyLogo,
+  PillarIndustryLogo,
+  PillarSkillsLogo,
+  PillarCareersLogo,
+} from "./PillarLogos";
 import { aboutVisionData } from "../../data/aboutData";
 import "./AboutVision.css";
 
@@ -18,10 +20,11 @@ const NODE_DETAILS = [
     id: "edu",
     step: "01",
     name: "Education",
-    tag: "Academic Foundation",
+    tag: "Academic Rigor",
     role: "Rigorous pedagogical framework, curriculum integration, and university alignments.",
-    icon: GraduationCap,
-    theme: "green",
+    icon: PillarEducationLogo,
+    theme: "blue",
+    color: "#0066cc",
   },
   {
     id: "tech",
@@ -29,8 +32,9 @@ const NODE_DETAILS = [
     name: "Technology",
     tag: "Emerging Tech Lab",
     role: "Hands-on AR/VR spatial setups, AI models, cloud sandboxes, and digital twins.",
-    icon: Cpu,
-    theme: "navy",
+    icon: PillarTechnologyLogo,
+    theme: "cyan",
+    color: "#00a3e0",
   },
   {
     id: "ind",
@@ -38,8 +42,9 @@ const NODE_DETAILS = [
     name: "Industry",
     tag: "Enterprise Standards",
     role: "Production-grade workflows calibrated to real corporate and global hiring demands.",
-    icon: Building2,
-    theme: "green",
+    icon: PillarIndustryLogo,
+    theme: "orange",
+    color: "#f59e0b",
   },
   {
     id: "skills",
@@ -47,8 +52,9 @@ const NODE_DETAILS = [
     name: "Skills",
     tag: "Practical Mastery",
     role: "Functional code repositories, hardware troubleshooting, and applied competencies.",
-    icon: Wrench,
-    theme: "navy",
+    icon: PillarSkillsLogo,
+    theme: "purple",
+    color: "#7c3aed",
   },
   {
     id: "careers",
@@ -56,8 +62,9 @@ const NODE_DETAILS = [
     name: "Careers",
     tag: "Verified Outcomes",
     role: "Industry certifications, executive portfolios, and direct hiring placement pipelines.",
-    icon: Briefcase,
+    icon: PillarCareersLogo,
     theme: "green",
+    color: "#16a34a",
   },
 ];
 
@@ -173,7 +180,7 @@ export default function AboutVision() {
                   </div>
 
                   <div className={`node-icon-bubble ${node.theme}`}>
-                    <NodeIcon size={22} className="node-icon-svg" />
+                    <NodeIcon size={44} className="node-icon-svg" />
                   </div>
 
                   <div className="node-text-body">

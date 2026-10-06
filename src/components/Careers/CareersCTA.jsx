@@ -12,7 +12,7 @@ export default function CareersCTA({ onNavigateHome }) {
 
           <div className="careers-cta-content">
             <span className="careers-cta-badge">
-              <Sparkles size={14} className="text-green" /> TALENT NETWORK
+              TALENT NETWORK
             </span>
 
             <h2 className="careers-cta-title">

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { X, CheckCircle2 } from "lucide-react";
 import Honeypot from "../common/Honeypot";
 import { submitForm, isValidEmail, isValidPhone, SUBMIT_ERROR_MESSAGE } from "../../utils/formSubmit";
 import "./CourseInquiryModal.css";
@@ -76,7 +77,7 @@ export default function CourseInquiryModal({ course, isOpen, onClose }) {
           onClick={onClose}
           aria-label="Close inquiry modal"
         >
-          ✕
+          <X size={18} />
         </button>
 
         <div className="course-modal-header">
@@ -86,7 +87,7 @@ export default function CourseInquiryModal({ course, isOpen, onClose }) {
           </div>
           <h2 className="modal-course-title">{course.title}</h2>
           <div className="modal-cert-badge">
-            <span className="cert-check">✓</span>
+            <CheckCircle2 size={15} className="cert-check-icon text-brand-green" />
             <span>{course.certification} Included</span>
           </div>
         </div>
@@ -99,7 +100,7 @@ export default function CourseInquiryModal({ course, isOpen, onClose }) {
 
           {submitted ? (
             <div className="modal-success-state">
-              <div className="success-icon-ring">✓</div>
+              <div className="success-icon-ring"><CheckCircle2 size={32} color="#15428F" /></div>
               <h3>{submitVia === "email" ? "Almost Done!" : "Inquiry Sent Successfully!"}</h3>
               {submitVia === "email" ? (
                 <p>

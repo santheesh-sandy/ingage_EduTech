@@ -776,6 +776,49 @@
   color: #15428f !important;
 }
 
+/* Common Section Headers in Webinar Page */
+.section-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #15428f;
+  background: rgba(21, 66, 143, 0.08);
+  border: 1px solid rgba(21, 66, 143, 0.2);
+  padding: 4px 14px;
+  border-radius: 9999px;
+  margin-bottom: 12px;
+}
+
+.section-title-large {
+  font-family: var(--font-heading, system-ui, sans-serif);
+  font-size: clamp(26px, 3.2vw, 36px);
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: #0f172a;
+  margin-bottom: 14px;
+}
+
+.section-lead-text {
+  font-size: 16px;
+  line-height: 1.65;
+  color: #334155;
+  font-weight: 500;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.section-head-center {
+  text-align: center;
+  max-width: 760px;
+  margin: 0 auto 44px;
+}
+
 /* 4. 4 Pillars Section */
 .webinar-pillars-section {
   padding: 70px 0;
@@ -785,25 +828,25 @@
 
 .pillars-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 22px;
 }
 
 .pillar-feature-card {
   background: #ffffff;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 16px;
-  padding: 24px 20px;
-  box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+  border: 1.5px solid #cbd5e1;
+  border-radius: 18px;
+  padding: 26px 22px;
+  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05);
   display: flex;
   flex-direction: column;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .pillar-feature-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 12px 28px -4px rgba(21, 66, 143, 0.1);
-  border-color: #76b82a;
+  box-shadow: 0 16px 32px -4px rgba(21, 66, 143, 0.12);
+  border-color: #15428f;
 }
 
 .pillar-card-top {
@@ -814,58 +857,64 @@
 }
 
 .pillar-number {
-  font-size: 13px;
-  font-weight: 800;
-  color: #76b82a;
+  font-size: 14px;
+  font-weight: 900;
+  color: #5e9620;
+  letter-spacing: -0.01em;
 }
 
 .pillar-badge {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   background: #f2f9e6;
   color: #15428f;
-  border: 1px solid #c9e88b;
-  padding: 3px 8px;
+  border: 1px solid #b7e384;
+  padding: 3.5px 10px;
   border-radius: 9999px;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
 }
 
 .pillar-icon-box {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #15428f;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 6px rgba(21, 66, 143, 0.04);
 }
 
-.pillar-title {
-  font-size: 17px;
+.pillar-feature-card .pillar-title {
+  font-size: 18px;
   font-weight: 800;
-  color: #15428f;
+  color: #0f172a;
   margin-bottom: 8px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
-.pillar-desc {
-  font-size: 13px;
-  line-height: 1.5;
-  color: #475569;
+.pillar-feature-card .pillar-desc {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #334155;
+  font-weight: 500;
   flex-grow: 1;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 
 .pillar-footer-check {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 11.5px;
+  gap: 7px;
+  font-size: 12px;
   font-weight: 700;
-  color: #76b82a;
-  padding-top: 12px;
-  border-top: 1px solid #f1f5f9;
+  color: #15803d;
+  padding-top: 14px;
+  border-top: 1px solid #e2e8f0;
 }
 
 /* 5. Agenda Section */
@@ -883,15 +932,16 @@
 }
 
 .agenda-intro-p {
-  font-size: 15px;
-  line-height: 1.6;
-  color: #475569;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: #334155;
+  font-weight: 500;
   margin-bottom: 24px;
 }
 
 .mentor-spotlight-card {
   background: #f8fafc;
-  border: 1.5px solid #e2e8f0;
+  border: 1.5px solid #cbd5e1;
   border-radius: 16px;
   padding: 20px;
   display: flex;
@@ -967,16 +1017,18 @@
 }
 
 .agenda-topic-title {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
-  color: #15428f;
-  margin-bottom: 4px;
+  color: #0f172a;
+  margin-bottom: 5px;
+  letter-spacing: -0.01em;
 }
 
 .agenda-topic-desc {
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: #475569;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #334155;
+  font-weight: 500;
 }
 
 /* 6. Official Career Readiness Workshop Poster Section */

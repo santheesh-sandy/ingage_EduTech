@@ -258,30 +258,16 @@
 }
 
 .icon-box-careers,
-.icon-box-career {
-  background-color: #eff6ff;
-  border-color: #dbeafe;
-  color: #0b3272;
-}
-
+.icon-box-career,
 .icon-box-internships,
-.icon-box-internship {
-  background-color: #f0fdf4;
-  border-color: #dcfce7;
-  color: #059669;
-}
-
+.icon-box-internship,
 .icon-box-hackathons,
-.icon-box-hackathon {
-  background-color: #fffbeb;
-  border-color: #fef3c7;
-  color: #d97706;
-}
-
+.icon-box-hackathon,
 .icon-box-webinar {
-  background-color: #faf5ff;
-  border-color: #f3e8ff;
-  color: #7c3aed;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
 }
 
 .nav-dropdown-item:hover .icon-box-google {
@@ -299,38 +285,14 @@
 }
 
 .nav-dropdown-item:hover .icon-box-careers,
-.nav-dropdown-item:hover .icon-box-career {
-  background: linear-gradient(135deg, #0b3272 0%, #1d4ed8 100%);
-  color: #ffffff;
-  border-color: transparent;
-  box-shadow: 0 3px 8px rgba(11, 50, 114, 0.22);
-  transform: scale(1.05);
-}
-
+.nav-dropdown-item:hover .icon-box-career,
 .nav-dropdown-item:hover .icon-box-internships,
-.nav-dropdown-item:hover .icon-box-internship {
-  background: linear-gradient(135deg, #047857 0%, #059669 100%);
-  color: #ffffff;
-  border-color: transparent;
-  box-shadow: 0 3px 8px rgba(5, 150, 105, 0.22);
-  transform: scale(1.05);
-}
-
+.nav-dropdown-item:hover .icon-box-internship,
 .nav-dropdown-item:hover .icon-box-hackathons,
-.nav-dropdown-item:hover .icon-box-hackathon {
-  background: linear-gradient(135deg, #b45309 0%, #d97706 100%);
-  color: #ffffff;
-  border-color: transparent;
-  box-shadow: 0 3px 8px rgba(217, 119, 6, 0.22);
-  transform: scale(1.05);
-}
-
+.nav-dropdown-item:hover .icon-box-hackathon,
 .nav-dropdown-item:hover .icon-box-webinar {
-  background: linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%);
-  color: #ffffff;
-  border-color: transparent;
-  box-shadow: 0 3px 8px rgba(124, 58, 237, 0.22);
-  transform: scale(1.05);
+  transform: scale(1.08);
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.16));
 }
 
 .nav-dropdown-content {
@@ -869,6 +831,118 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+/* Mobile Courses Sub-Category Accordions */
+.mobile-category-block {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 5px 0;
+}
+
+.mobile-category-header-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.mobile-cat-title-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-heading, "Outfit", sans-serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #10182B;
+}
+
+.mobile-cat-chevron {
+  color: #64748b;
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.mobile-cat-chevron.chevron-open {
+  transform: rotate(180deg);
+  color: #1E4F9A;
+}
+
+.mobile-category-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px 10px 10px;
+  border-top: 1px solid #f1f5f9;
+  background: #ffffff;
+}
+
+.mobile-cat-item-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 6px;
+  text-decoration: none;
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: background 0.15s ease;
+}
+
+.mobile-cat-item-link:hover {
+  background: #f1f5f9;
+  color: #1E4F9A;
+}
+
+.mobile-cat-badge {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1.5px 6px;
+  border-radius: 9999px;
+  background: #eff6ff;
+  color: #1E4F9A;
+  border: 1px solid #bfdbfe;
+}
+
+.mobile-cat-cta-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  margin-top: 6px;
+  transition: all 0.2s ease;
+}
+
+.mobile-cat-cta-link.cta-green {
+  background: #f2f9e6;
+  color: #5B9820;
+  border: 1px solid rgba(91, 152, 32, 0.3);
+}
+
+.mobile-cat-cta-link.cta-navy {
+  background: #f8fafc;
+  color: #10182B;
+  border: 1px solid #cbd5e1;
+}
+
+.mobile-cat-cta-link.cta-blue {
+  background: #eef4ff;
+  color: #1E4F9A;
+  border: 1px solid rgba(30, 79, 154, 0.3);
 }
 
 .mobile-login-btn,

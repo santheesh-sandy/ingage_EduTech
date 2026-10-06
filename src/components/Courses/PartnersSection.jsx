@@ -12,8 +12,6 @@ export default function PartnersSection({ onInquirePartner }) {
       <div className="container">
         <div className="section-header center-text">
           <span className="section-eyebrow courses-eyebrow-brand">
-            <span className="eyebrow-dot" />
-            <Sparkles size={13} className="text-brand-green" />
             GLOBAL TECHNOLOGY COLLABORATIONS
           </span>
           <h2 className="section-title">

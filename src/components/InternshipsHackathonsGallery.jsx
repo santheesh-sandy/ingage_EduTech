@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowRight, Trophy, Shield, Sparkles } from "lucide-react";
+import { ArrowRight, Trophy, Shield, Award, CheckCircle2 } from "lucide-react";
 import { approvedData } from "../data/approvedData";
 import "./InternshipsHackathonsGallery.css";
 
@@ -61,21 +61,21 @@ export default function InternshipsHackathonsGallery({ onNavigate }) {
 
             <div className="program-highlights-side">
               <div className="program-feat-pill">
-                <span className="feat-check">✓</span>
+                <CheckCircle2 size={18} className="feat-check text-brand-green" />
                 <div>
                   <strong>Guided Industrial Mentorship</strong>
                   <p>Students work directly with verified corporate mentors and technical project leads.</p>
                 </div>
               </div>
               <div className="program-feat-pill">
-                <span className="feat-check">✓</span>
+                <CheckCircle2 size={18} className="feat-check text-brand-green" />
                 <div>
                   <strong>Capstone Deployment</strong>
                   <p>Real GitHub repositories, cloud deployments, and verified project deliverables.</p>
                 </div>
               </div>
               <div className="program-feat-pill">
-                <span className="feat-check">✓</span>
+                <CheckCircle2 size={18} className="feat-check text-brand-green" />
                 <div>
                   <strong>Placement Acceleration</strong>
                   <p>Top performers directly recommended into corporate hiring pipelines.</p>
@@ -106,7 +106,7 @@ export default function InternshipsHackathonsGallery({ onNavigate }) {
                 </div>
               </div>
               <div className="program-feat-pill">
-                <Sparkles size={20} className="feat-sparkle-icon" />
+                <Award size={20} className="feat-sparkle-icon" />
                 <div>
                   <strong>Direct Placement Fast-Tracks</strong>
                   <p>Winners &amp; finalist teams qualify for direct core technical interviews.</p>

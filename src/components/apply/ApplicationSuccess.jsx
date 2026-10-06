@@ -20,7 +20,6 @@ export default function ApplicationSuccess({
         </div>
 
         <span className="success-eyebrow">
-          <Sparkles size={13} className="text-green" />
           {viaEmail ? "ONE LAST STEP" : "SUBMISSION CONFIRMED"}
         </span>
 

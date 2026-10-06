@@ -175,7 +175,6 @@ export default function ApplicationForm({
         <div className="application-modal-header">
           <div className="header-meta-box">
             <span className="form-eyebrow">
-              <Sparkles size={13} className="text-green" />
               {journeyType} APPLICATION FLOW
             </span>
             <h2 id="form-heading" className="form-main-heading">

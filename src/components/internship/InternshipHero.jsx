@@ -49,8 +49,6 @@ export default function InternshipHero({ onExploreClick, onProgramsClick }) {
         {/* Eyebrow Badge */}
         <div className="intern-hero-badge-wrap">
           <span className="intern-hero-badge">
-            <span className="eyebrow-dot" />
-            <Sparkles size={13} className="hero-sparkle-icon" />
             {badge}
           </span>
         </div>

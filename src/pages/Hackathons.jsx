@@ -5,8 +5,13 @@ import {
   Award,
   CheckCircle2,
   Filter,
+  Calendar,
+  Layers,
+  Wrench,
+  Trophy,
+  Users,
 } from "lucide-react";
-import { previousHackathons } from "../data/hackathons";
+import { activeHackathons, previousHackathons } from "../data/hackathons";
 import HackathonCard from "../components/Hackathons/HackathonCard";
 import "./Hackathons.css";
 
@@ -42,7 +47,6 @@ export default function Hackathons({ onNavigate }) {
         <div className="hackathons-container">
           <div className="hackathons-hero-lockup">
             <div className="hero-kicker-pill hackathon-kicker-brand">
-              <Sparkles size={13} className="hero-kicker-icon text-brand-green" />
               <span>ACTIVE CHALLENGES</span>
             </div>
 
@@ -78,6 +82,79 @@ export default function Hackathons({ onNavigate }) {
                 <span className="hero-stat-label">INDUSTRY-JURIED DEFENSE</span>
               </div>
             </div>
+          </div>
+
+          {/* Active Arenas Cards Grid */}
+          <div className="active-arenas-grid">
+            {activeHackathons.map((arena) => (
+              <article key={arena.id} className="active-arena-card">
+                <div className="arena-card-media-wrap">
+                  <img
+                    src={arena.image}
+                    alt={arena.title}
+                    className="arena-card-img"
+                    decoding="async"
+                    loading="lazy"
+                  />
+                  <div className="arena-media-overlay" />
+                  <div className="arena-media-top-badges">
+                    <span className="arena-domain-pill">
+                      <Layers size={11} />
+                      {arena.domain}
+                    </span>
+                    <span className="arena-badge-live">
+                      <span className="arena-live-dot" />
+                      {arena.badge}
+                    </span>
+                  </div>
+                  <div className="arena-prize-tag">
+                    <Trophy size={13} className="text-amber" />
+                    <strong>{arena.prizePool} Grant</strong>
+                  </div>
+                </div>
+
+                <div className="arena-card-body">
+                  <h3 className="arena-card-title">{arena.title}</h3>
+                  <p className="arena-card-subtitle">{arena.subtitle}</p>
+                  <p className="arena-card-desc">{arena.description}</p>
+
+                  <div className="arena-meta-list">
+                    <div className="arena-meta-item">
+                      <Calendar size={13} className="text-brand-navy" />
+                      <span><strong>Deadline:</strong> {arena.registrationDeadline}</span>
+                    </div>
+                    <div className="arena-meta-item">
+                      <Users size={13} className="text-brand-navy" />
+                      <span><strong>Team Size:</strong> {arena.teamSize}</span>
+                    </div>
+                  </div>
+
+                  {arena.targetTools?.length > 0 && (
+                    <div className="arena-tools-wrap">
+                      <span className="arena-tools-label">
+                        <Wrench size={11} /> Stack:
+                      </span>
+                      <div className="arena-tools-chips">
+                        {arena.targetTools.map((t, idx) => (
+                          <span key={idx} className="arena-tool-chip">{t}</span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="arena-card-actions">
+                    <button
+                      type="button"
+                      className="btn btn-primary arena-register-btn"
+                      onClick={() => handleApplyClick(arena.title)}
+                    >
+                      <span>Register for Arena</span>
+                      <ArrowRight size={14} />
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>

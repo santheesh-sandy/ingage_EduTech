@@ -77,8 +77,6 @@ export default function CareersStoryline({ onExploreRoles }) {
         {/* Section Header */}
         <div className="section-header center-text">
           <span className="section-eyebrow">
-            <span className="eyebrow-dot" />
-            <Sparkles size={13} className="text-green" />
             THE INGAGE CAREER JOURNEY
           </span>
           <h2 className="section-title">HOW YOU GROW AT INGAGE</h2>

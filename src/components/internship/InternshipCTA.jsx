@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Sparkles, ArrowRight, Mail, Send, X, User, GraduationCap, Phone, Upload } from "lucide-react";
+import { CheckCircle2, ArrowRight, Mail, Send, X, User, GraduationCap, Phone, Upload } from "lucide-react";
 import Honeypot from "../common/Honeypot";
 import { internshipDomains } from "../../data/internshipData";
 import {
@@ -129,7 +129,7 @@ export default function InternshipCTA({ selectedTrack, onClearSelectedTrack }) {
 
           <div className="intern-cta-content">
             <span className="intern-cta-badge">
-              <Sparkles size={14} className="text-green" /> ADMISSIONS OPEN
+              ADMISSIONS OPEN
             </span>
 
             <h2 className="intern-cta-title">
@@ -183,7 +183,7 @@ export default function InternshipCTA({ selectedTrack, onClearSelectedTrack }) {
               {formSubmitted ? (
                 <div className="modal-success-state">
                   <div className="modal-success-icon-wrap">
-                    <Sparkles size={36} className="text-green" />
+                    <CheckCircle2 size={36} className="text-green" />
                   </div>
                   <h4 className="modal-success-title">{submitVia === "email" ? "Almost Done!" : "Application Received!"}</h4>
                   {submitVia === "email" ? (
@@ -321,8 +321,8 @@ export default function InternshipCTA({ selectedTrack, onClearSelectedTrack }) {
                         />
                       </div>
                       {formData.resumeFile && (
-                        <span style={{ fontSize: "12px", color: "#059669", fontWeight: 600, display: "inline-block", marginTop: "4px" }}>
-                          ✓ Selected: {formData.resumeFile.name} ({(formData.resumeFile.size / 1024).toFixed(1)} KB)
+                        <span style={{ fontSize: "12px", color: "#059669", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: "4px", marginTop: "4px" }}>
+                          <CheckCircle2 size={13} /> Selected: {formData.resumeFile.name} ({(formData.resumeFile.size / 1024).toFixed(1)} KB)
                         </span>
                       )}
                     </div>

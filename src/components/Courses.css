@@ -50,7 +50,7 @@
   font-weight: 900;
   line-height: 1.15;
   letter-spacing: -0.03em;
-  color: #0f172a;
+  color: var(--brand-navy);
   margin: 12px 0 16px 0;
   text-wrap: balance;
 }

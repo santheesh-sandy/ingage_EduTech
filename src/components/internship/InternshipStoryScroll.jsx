@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Compass, Cpu, Sparkles, Trophy } from "lucide-react";
+import { Compass, Cpu, Rocket, Trophy } from "lucide-react";
 import { internshipStorySteps } from "../../data/internshipData";
 import "./InternshipStoryScroll.css";
 
@@ -9,7 +9,7 @@ export default function InternshipStoryScroll() {
   const phaseIcons = [
     <Compass key="compass" size={20} />,
     <Cpu key="cpu" size={20} />,
-    <Sparkles key="sparkles" size={20} />,
+    <Rocket key="rocket" size={20} />,
     <Trophy key="trophy" size={20} />,
   ];
 

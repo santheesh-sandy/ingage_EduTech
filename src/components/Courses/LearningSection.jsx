@@ -15,8 +15,6 @@ export default function LearningSection() {
       <div className="container">
         <div className="section-header center-text">
           <span className="section-eyebrow courses-eyebrow-brand">
-            <span className="eyebrow-dot" />
-            <Sparkles size={13} className="text-brand-green" />
             THE INGAGE LEARNING ARC
           </span>
           <h2 className="section-title">

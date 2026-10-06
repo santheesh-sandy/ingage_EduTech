@@ -71,7 +71,6 @@ export default function WebinarPage() {
           {/* Left Column: The Problem Hook & Value Proposition */}
           <div className="webinar-hero-left">
             <div className="webinar-kicker-pill">
-              <Sparkles size={14} className="text-brand-green" />
               <span>{webinarData.kicker}</span>
             </div>
 

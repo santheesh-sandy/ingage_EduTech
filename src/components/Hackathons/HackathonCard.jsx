@@ -28,28 +28,57 @@ export default function HackathonCard({ hackathon }) {
     phases = [],
     winner,
     runnersUp = [],
+    image,
   } = hackathon;
 
   return (
     <article className="hackathon-card-root" id={hackathon.id}>
-      {/* 1. Header Lockup: Clean Domain Pill, Prize Pool, Title & Subtitle */}
-      <header className="hackathon-card-header">
-        <div className="hackathon-header-top-row">
-          <div className="hackathon-tag-group">
-            <span className="hackathon-domain-pill">
+      {/* Optional Top Media Banner with Domain & Status Overlay */}
+      {image && (
+        <div className="hackathon-card-media-banner">
+          <img
+            src={image}
+            alt={title}
+            className="hackathon-card-banner-img"
+            decoding="async"
+            loading="lazy"
+          />
+          <div className="hackathon-media-gradient-overlay" />
+          <div className="hackathon-media-top-badges">
+            <span className="hackathon-media-domain-pill">
               <Layers size={12} className="pill-icon" />
               {domain}
             </span>
-            {badge && <span className="hackathon-status-pill">{badge}</span>}
+            {badge && <span className="hackathon-media-status-pill">{badge}</span>}
           </div>
-
           {prize && (
-            <span className="hackathon-prize-pill">
-              <Sparkles size={13} className="prize-sparkle" />
+            <span className="hackathon-media-prize-pill">
+              <Trophy size={13} className="prize-trophy-icon" />
               {prize}
             </span>
           )}
         </div>
+      )}
+
+      {/* 1. Header Lockup: Clean Domain Pill, Prize Pool, Title & Subtitle */}
+      <header className={`hackathon-card-header ${image ? "header-has-media" : ""}`}>
+        {!image && (
+          <div className="hackathon-header-top-row">
+            <div className="hackathon-tag-group">
+              <span className="hackathon-domain-pill">
+                <Layers size={12} className="pill-icon" />
+                {domain}
+              </span>
+              {badge && <span className="hackathon-status-pill">{badge}</span>}
+            </div>
+
+            {prize && (
+              <span className="hackathon-prize-pill">
+                {prize}
+              </span>
+            )}
+          </div>
+        )}
 
         <h3 className="hackathon-card-title">{title}</h3>
         <p className="hackathon-card-subtitle">{subtitle}</p>
@@ -181,7 +210,7 @@ export default function HackathonCard({ hackathon }) {
         )}
       </div>
 
-      {/* 4. 🏆 The Winner's Podium */}
+      {/* 4. The Winner's Podium */}
       <div className="hackathon-podium-wrap">
         <div className="podium-bar-title">
           <div className="podium-title-text">

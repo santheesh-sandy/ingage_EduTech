@@ -28,7 +28,6 @@ export default function AboutPartners() {
                   alt={`${partner.name} Official Logo`}
                   className="about-partner-svg"
                   decoding="async"
-                  loading="lazy"
                 />
               </div>
 

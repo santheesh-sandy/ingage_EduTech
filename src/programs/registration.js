@@ -70,7 +70,7 @@ function selectCourse(courseId) {
     card.classList.toggle("selected", isSelected);
     card.setAttribute("aria-pressed", String(isSelected));
     const actionBtn = card.querySelector(".action-btn");
-    if (actionBtn) actionBtn.textContent = isSelected ? "Selected ✓" : "Select Course";
+    if (actionBtn) actionBtn.textContent = isSelected ? "Selected" : "Select Course";
   });
 
   const pill = document.getElementById("selected-confirmation-pill");
@@ -123,7 +123,7 @@ function showSuccess({ via, name, freeCourse }) {
 
   const icon = document.createElement("div");
   icon.className = "reg-success-icon";
-  icon.textContent = "✓";
+  icon.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
 
   const title = document.createElement("h3");
   title.className = "reg-success-title";

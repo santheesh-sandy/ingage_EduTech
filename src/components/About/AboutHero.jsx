@@ -36,8 +36,6 @@ export default function AboutHero({ onExploreClick, onMissionClick }) {
           <div className="about-hero-left">
             <div className="about-hero-badge-wrap">
               <span className="section-eyebrow">
-                <span className="eyebrow-dot" />
-                <Sparkles size={13} className="text-green" />
                 {badge}
               </span>
             </div>

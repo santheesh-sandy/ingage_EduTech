@@ -1,4 +1,5 @@
 import { approvedData } from "../data/approvedData";
+import { Handshake, Award, ShieldCheck } from "lucide-react";
 import "./Ecosystem.css";
 
 export default function Ecosystem() {
@@ -44,13 +45,12 @@ export default function Ecosystem() {
                 alt="InGage EduTech Official Logo"
                 className="eco-official-logo ingage-logo-img"
                 decoding="async"
-                loading="lazy"
               />
             </div>
 
             {/* Partnership Cross-Badge */}
             <div className="partnership-bridge">
-              <span className="bridge-icon">✕</span>
+              <Handshake size={15} className="bridge-icon text-brand-green" />
               <span className="bridge-label">STRATEGIC SKILLING PARTNER</span>
             </div>
 
@@ -61,7 +61,6 @@ export default function Ecosystem() {
                 alt="TN Skill Official Logo"
                 className="eco-official-logo tnskill-logo-img"
                 decoding="async"
-                loading="lazy"
               />
             </div>
           </div>
@@ -69,15 +68,15 @@ export default function Ecosystem() {
           {/* Status Badges Row */}
           <div className="ecosystem-badge-cluster">
             <div className="eco-partner-pill">
-              <span className="pill-star">★</span>
+              <Award size={13} className="pill-star text-brand-green" />
               <span>{flagshipText}</span>
             </div>
             <div className="eco-partner-pill">
-              <span className="pill-star">★</span>
+              <ShieldCheck size={13} className="pill-star text-brand-blue" />
               <span>{partnerProgramText}</span>
             </div>
             <div className="eco-partner-pill">
-              <span className="pill-star">★</span>
+              <Award size={13} className="pill-star text-brand-green" />
               <span>{initiativeText}</span>
             </div>
           </div>
@@ -102,7 +101,6 @@ export default function Ecosystem() {
                 alt="TN Skill Logo"
                 className="card-corner-logo"
                 decoding="async"
-                loading="lazy"
               />
             </div>
             <h3 className="eco-pillar-title">{pillars[0]?.title || "TN Skill Integration"}</h3>

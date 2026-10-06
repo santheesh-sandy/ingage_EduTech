@@ -14,6 +14,9 @@ import ScrollToTop from "./components/ScrollToTop";
 import ErrorBoundary from "./components/common/ErrorBoundary";
 import { normalizePath, scrollToId } from "./utils/navigation";
 import { PROGRAMS_PATH } from "./config/site";
+import { getCourseBySlug } from "./data/coursesData";
+import { getProjectBasedCourseBySlug } from "./data/projectBasedCourses";
+import { SearchProvider } from "./context/SearchContext";
 import "./App.css";
 
 // Secondary pages are split into their own chunks so the homepage loads faster
@@ -22,6 +25,8 @@ const pageImports = {
   careers: () => import("./pages/CareersPage"),
   internships: () => import("./pages/InternshipPage"),
   courses: () => import("./pages/CoursesPage"),
+  courseDetail: () => import("./pages/CourseDetailPage"),
+  projectBasedDetail: () => import("./pages/ProjectBasedCourseDetailPage"),
   about: () => import("./pages/AboutUs"),
   apply: () => import("./pages/Apply"),
   legal: () => import("./pages/LegalDocumentPage"),
@@ -36,6 +41,8 @@ const CenterOfExcellencePage = lazy(pageImports.coe);
 const CareersPage = lazy(pageImports.careers);
 const InternshipPage = lazy(pageImports.internships);
 const CoursesPage = lazy(pageImports.courses);
+const CourseDetailPage = lazy(pageImports.courseDetail);
+const ProjectBasedCourseDetailPage = lazy(pageImports.projectBasedDetail);
 const AboutUs = lazy(pageImports.about);
 const Apply = lazy(pageImports.apply);
 const LegalDocumentPage = lazy(pageImports.legal);
@@ -150,12 +157,32 @@ function App() {
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
-  const routeKey = ROUTE_KEYS[currentPath] || "notFound";
+  const isCourseDetailPage =
+    currentPath.startsWith("/courses/") || currentPath.startsWith("/course/");
+  const courseSlug = isCourseDetailPage
+    ? currentPath.replace(/^\/(courses|course)\//, "")
+    : null;
+
+  const routeKey = isCourseDetailPage
+    ? "courseDetail"
+    : ROUTE_KEYS[currentPath] || "notFound";
 
   // Per-page browser tab titles, and keep payment/404 pages out of search results
   useEffect(() => {
-    const title = PAGE_TITLES[routeKey];
-    document.title = routeKey === "home" ? title : `${title} | InGage EduTech`;
+    if (isCourseDetailPage && courseSlug) {
+      const projectCourse = getProjectBasedCourseBySlug(courseSlug);
+      if (projectCourse) {
+        document.title = `${projectCourse.title} | InGage EduTech`;
+      } else {
+        const course = getCourseBySlug(courseSlug);
+        document.title = course
+          ? `${course.title} | InGage EduTech`
+          : "Course Details | InGage EduTech";
+      }
+    } else {
+      const title = PAGE_TITLES[routeKey];
+      document.title = routeKey === "home" ? title : `${title} | InGage EduTech`;
+    }
 
     let robots = document.querySelector('meta[name="robots"]');
     if (NOINDEX_ROUTES.has(routeKey)) {
@@ -168,7 +195,7 @@ function App() {
     } else if (robots) {
       robots.remove();
     }
-  }, [routeKey]);
+  }, [routeKey, isCourseDetailPage, courseSlug]);
 
   // Warm up the other page chunks once the browser is idle (skipped on data-saver / slow networks)
   useEffect(() => {
@@ -198,6 +225,23 @@ function App() {
   }
 
   const renderPage = () => {
+    if (isCourseDetailPage && courseSlug) {
+      const isProjectBased =
+        courseSlug.startsWith("project-based/") ||
+        Boolean(getProjectBasedCourseBySlug(courseSlug));
+
+      if (isProjectBased) {
+        return (
+          <ProjectBasedCourseDetailPage
+            slug={courseSlug}
+            onNavigate={handleNavigate}
+          />
+        );
+      }
+
+      return <CourseDetailPage slug={courseSlug} onNavigate={handleNavigate} />;
+    }
+
     switch (routeKey) {
       case "apply":
         return <Apply onNavigate={handleNavigate} />;
@@ -259,20 +303,22 @@ function App() {
   };
 
   return (
-    <div className="app-layout">
-      {/* Route Scroll Restoration */}
-      <ScrollToTop currentPath={currentPath} />
+    <SearchProvider>
+      <div className="app-layout">
+        {/* Route Scroll Restoration */}
+        <ScrollToTop currentPath={currentPath} />
 
-      {/* 1. Sticky Navigation */}
-      <Navbar currentPath={currentPath} onNavigate={handleNavigate} />
+        {/* 1. Sticky Navigation */}
+        <Navbar currentPath={currentPath} onNavigate={handleNavigate} />
 
-      <ErrorBoundary resetKey={currentPath}>
-        <Suspense fallback={<PageLoader />}>{renderPage()}</Suspense>
-      </ErrorBoundary>
+        <ErrorBoundary resetKey={currentPath}>
+          <Suspense fallback={<PageLoader />}>{renderPage()}</Suspense>
+        </ErrorBoundary>
 
-      {/* 11. Official Corporate Reusable Footer */}
-      <Footer onNavigate={handleNavigate} />
-    </div>
+        {/* 11. Official Corporate Reusable Footer */}
+        <Footer onNavigate={handleNavigate} />
+      </div>
+    </SearchProvider>
   );
 }
 

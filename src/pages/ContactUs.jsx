@@ -253,7 +253,6 @@ export default function ContactUs({ onNavigate }) {
         <div className="contact-container">
           <div className="contact-hero-header-content">
             <div className="contact-pill-badge">
-              <Sparkles size={14} className="pill-badge-icon text-brand-green" />
               <span>OFFICIAL ADMISSIONS &amp; INSTITUTIONAL PARTNERSHIP PORTAL</span>
             </div>
 
@@ -371,6 +370,9 @@ export default function ContactUs({ onNavigate }) {
                   <p className="form-sub-heading">
                     Fill out the form below and our institutional skilling team will get in touch with you shortly.
                   </p>
+                  <p className="form-req-notice">
+                    Required fields are marked with <span className="field-req">*</span>
+                  </p>
                 </div>
               </div>
 
@@ -378,7 +380,7 @@ export default function ContactUs({ onNavigate }) {
                 /* SUCCESS CONFIRMATION STATE */
                 <div className="contact-success-state" role="status" aria-live="polite">
                   <div className="success-halo-badge">
-                    <CheckCircle2 size={44} className="success-check-svg" />
+                    <CheckCircle2 size={40} className="success-check-svg" />
                   </div>
                   {submitVia === "email" ? (
                     <>
@@ -398,9 +400,9 @@ export default function ContactUs({ onNavigate }) {
                       </p>
 
                       <div className="success-features-checklist">
-                        <div className="chk-row"><Check size={16} className="text-green" /><span>Inquiry sent to our enablement team</span></div>
-                        <div className="chk-row"><Check size={16} className="text-green" /><span>We&apos;ll reply to the email you provided</span></div>
-                        {sentWithAttachment && <div className="chk-row"><Check size={16} className="text-green" /><span>Attached document included</span></div>}
+                        <div className="chk-row"><Check size={15} className="text-green" /><span>Inquiry sent to our enablement team</span></div>
+                        <div className="chk-row"><Check size={15} className="text-green" /><span>We&apos;ll reply to the email you provided</span></div>
+                        {sentWithAttachment && <div className="chk-row"><Check size={15} className="text-green" /><span>Attached document included</span></div>}
                       </div>
                     </>
                   )}
@@ -411,7 +413,7 @@ export default function ContactUs({ onNavigate }) {
                     onClick={handleResetSuccess}
                   >
                     <span>Send Another Inquiry</span>
-                    <ArrowRight size={16} />
+                    <ArrowRight size={15} />
                   </button>
                 </div>
               ) : (
@@ -432,7 +434,7 @@ export default function ContactUs({ onNavigate }) {
                             className={`category-pill-btn ${isSelected ? "active" : ""}`}
                             onClick={() => handleCategorySelect(cat.value)}
                           >
-                            <Icon size={14} className="pill-btn-icon" />
+                            <Icon size={13} className="pill-btn-icon" />
                             <span>{cat.label}</span>
                           </button>
                         );
@@ -446,7 +448,7 @@ export default function ContactUs({ onNavigate }) {
                       FULL NAME <span className="field-req">*</span>
                     </label>
                     <div className={`field-input-box ${errors.name ? "has-error" : ""}`}>
-                      <User size={18} className="field-input-icon" />
+                      <User size={16} className="field-input-icon" />
                       <input
                         type="text"
                         id="field-name"
@@ -470,7 +472,7 @@ export default function ContactUs({ onNavigate }) {
                         EMAIL ADDRESS <span className="field-req">*</span>
                       </label>
                       <div className={`field-input-box ${errors.email ? "has-error" : ""}`}>
-                        <Mail size={18} className="field-input-icon" />
+                        <Mail size={16} className="field-input-icon" />
                         <input
                           type="email"
                           id="field-email"
@@ -492,7 +494,7 @@ export default function ContactUs({ onNavigate }) {
                         PHONE NUMBER <span className="field-req">*</span>
                       </label>
                       <div className={`field-input-box ${errors.phone ? "has-error" : ""}`}>
-                        <Phone size={18} className="field-input-icon" />
+                        <Phone size={16} className="field-input-icon" />
                         <input
                           type="tel"
                           id="field-phone"
@@ -517,7 +519,7 @@ export default function ContactUs({ onNavigate }) {
                         COLLEGE / INSTITUTION / ORG
                       </label>
                       <div className="field-input-box">
-                        <Building2 size={18} className="field-input-icon" />
+                        <Building2 size={16} className="field-input-icon" />
                         <input
                           type="text"
                           id="field-institution"
@@ -537,7 +539,7 @@ export default function ContactUs({ onNavigate }) {
                         ENQUIRY PROGRAM
                       </label>
                       <div className="field-input-box">
-                        <Award size={18} className="field-input-icon" />
+                        <Award size={16} className="field-input-icon" />
                         <select
                           id="field-enquiryType"
                           name="enquiryType"
@@ -564,7 +566,7 @@ export default function ContactUs({ onNavigate }) {
                       <textarea
                         id="field-message"
                         name="message"
-                        rows={4}
+                        rows={3}
                         className="field-native-textarea"
                         placeholder="Please describe your institution's requirements, target student strength, lab preferences, or timeline..."
                         maxLength={3000}
@@ -587,7 +589,7 @@ export default function ContactUs({ onNavigate }) {
 
                     {!attachmentFile ? (
                       <label htmlFor="field-attachment" className="file-upload-dropzone">
-                        <Upload size={20} className="dropzone-upload-icon text-brand-navy" />
+                        <Upload size={18} className="dropzone-upload-icon text-brand-navy" />
                         <div className="dropzone-text-group">
                           <span className="dropzone-primary-text">Click to upload or drag &amp; drop document</span>
                           <span className="dropzone-sub-text">MoU draft, lab specs, syllabus, or student resume</span>
@@ -604,7 +606,7 @@ export default function ContactUs({ onNavigate }) {
                       <div className="file-selected-card">
                         <div className="file-selected-left">
                           <div className="file-icon-square">
-                            <FileText size={18} className="text-brand-navy" />
+                            <FileText size={16} className="text-brand-navy" />
                           </div>
                           <div className="file-info-group">
                             <span className="file-name-text">{attachmentFile.name}</span>
@@ -617,7 +619,7 @@ export default function ContactUs({ onNavigate }) {
                           onClick={handleRemoveFile}
                           aria-label="Remove attached file"
                         >
-                          <X size={16} />
+                          <X size={15} />
                         </button>
                       </div>
                     )}
@@ -627,7 +629,7 @@ export default function ContactUs({ onNavigate }) {
                   {/* SUBMIT ERROR BANNER */}
                   {submitError && (
                     <div className="form-submit-error-banner" role="alert">
-                      <AlertCircle size={18} className="error-banner-icon" />
+                      <AlertCircle size={16} className="error-banner-icon" />
                       <span>{submitError}</span>
                     </div>
                   )}
@@ -641,13 +643,13 @@ export default function ContactUs({ onNavigate }) {
                     >
                       {isSubmitting ? (
                         <>
-                          <RotateCw size={18} className="btn-spinner animate-spin" />
+                          <RotateCw size={15} className="btn-spinner animate-spin" />
                           <span>Sending Inquiry...</span>
                         </>
                       ) : (
                         <>
                           <span>Send Your Message</span>
-                          <Send size={16} className="btn-send-icon" />
+                          <Send size={15} className="btn-send-icon" />
                         </>
                       )}
                     </button>
@@ -669,7 +671,7 @@ export default function ContactUs({ onNavigate }) {
               <span>DIRECT DESK ROUTING</span>
             </div>
             <h2 className="section-title">
-              Direct <span className="title-gradient-accent">Department Desks</span>
+              Direct <span className="contact-desk-title-accent">Department Desks</span>
             </h2>
             <p className="section-desc">
               Connect directly with our specialized teams for institutional MoUs, Google certifications, and campus hackathons.
@@ -831,19 +833,36 @@ export default function ContactUs({ onNavigate }) {
               </div>
             </div>
 
-            {/* Embedded Responsive Map */}
-            <div className="location-map-viewport">
-              <iframe
-                title="InGage EduTech Headquarters Location Map"
-                src="https://maps.google.com/maps?q=KG+360+Degree+IT+Park+Perungudi+Chennai&t=&z=15&ie=UTF8&iwloc=&output=embed"
-                width="100%"
-                height="420"
-                style={{ border: 0 }}
-                allowFullScreen=""
-                loading="lazy"
-                referrerPolicy="strict-origin-when-cross-origin"
-                className="map-native-iframe"
-              />
+            {/* Facility Photo + Embedded Responsive Map Split */}
+            <div className="location-map-viewport-split">
+              <div className="location-facility-photo-col">
+                <img
+                  src="/assets/campus/contact-boardroom.jpg"
+                  alt="InGage EduTech Corporate Facility and Boardroom"
+                  className="facility-photo-img"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div className="facility-photo-overlay" />
+                <div className="facility-photo-caption">
+                  <span className="caption-tag">KG 360 IT PARK • 7TH FLOOR</span>
+                  <span className="caption-title">Executive Collaboration Hub</span>
+                </div>
+              </div>
+
+              <div className="location-map-frame-col">
+                <iframe
+                  title="InGage EduTech Headquarters Location Map"
+                  src="https://maps.google.com/maps?q=KG+360+Degree+IT+Park+Perungudi+Chennai&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                  width="100%"
+                  height="100%"
+                  style={{ border: 0, minHeight: "360px" }}
+                  allowFullScreen=""
+                  loading="lazy"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  className="map-native-iframe"
+                />
+              </div>
             </div>
           </div>
         </div>

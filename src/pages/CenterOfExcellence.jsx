@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import CoESetupModal from "../components/CoESetupModal";
-import { ArrowRight, CheckCircle2, ShieldCheck, Sparkles, Building2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, ShieldCheck, Award, Building2, Sparkles } from "lucide-react";
+import VisualIcon from "../components/common/VisualIcon";
 import "./CenterOfExcellence.css";
 
 export default function CenterOfExcellence({ onNavigateHome }) {
@@ -62,7 +63,7 @@ export default function CenterOfExcellence({ onNavigateHome }) {
   const institutionalValues = [
     {
       id: "student-outcomes",
-      icon: "🎓",
+      icon: "student-outcomes",
       title: "Student Outcomes",
       gradientClass: "val-gradient-blue-green",
       points: [
@@ -74,7 +75,7 @@ export default function CenterOfExcellence({ onNavigateHome }) {
     },
     {
       id: "institution-benefits",
-      icon: "🏫",
+      icon: "institution-benefits",
       title: "Institution Benefits",
       gradientClass: "val-gradient-green",
       points: [
@@ -86,7 +87,7 @@ export default function CenterOfExcellence({ onNavigateHome }) {
     },
     {
       id: "innovation-support",
-      icon: "🚀",
+      icon: "innovation-support",
       title: "Innovation Support",
       gradientClass: "val-gradient-purple-pink",
       points: [
@@ -123,8 +124,6 @@ export default function CenterOfExcellence({ onNavigateHome }) {
           <div className="coe-hero-header center-text">
             {/* Small badge */}
             <div className="section-eyebrow coe-hero-badge coe-hero-badge-brand">
-              <span className="eyebrow-dot" />
-              <Sparkles size={13} className="text-brand-green" />
               <span>INSTITUTIONAL UPGRADE PORTAL</span>
             </div>
 
@@ -164,7 +163,7 @@ export default function CenterOfExcellence({ onNavigateHome }) {
 
               {/* Floating Status Badges */}
               <div className="coe-hero-float-badge top-left">
-                <Sparkles size={14} className="badge-icon-green" />
+                <Award size={14} className="badge-icon-green" />
                 <span>₹1.5 Crore Turnkey Installation</span>
               </div>
 
@@ -222,8 +221,6 @@ export default function CenterOfExcellence({ onNavigateHome }) {
         <div className="container">
           <div className="section-header center-text">
             <div className="section-eyebrow coe-hero-badge-brand">
-              <span className="eyebrow-dot" />
-              <Sparkles size={13} className="text-brand-green" />
               <span>ON-CAMPUS TURNKEY INFRASTRUCTURE</span>
             </div>
             <h2 className="section-title">
@@ -284,8 +281,6 @@ export default function CenterOfExcellence({ onNavigateHome }) {
         <div className="container">
           <div className="section-header center-text">
             <div className="section-eyebrow coe-hero-badge-brand">
-              <span className="eyebrow-dot" />
-              <Sparkles size={13} className="text-brand-green" />
               <span>RETURN ON INVESTMENT</span>
             </div>
             <h2 className="section-title">
@@ -302,7 +297,9 @@ export default function CenterOfExcellence({ onNavigateHome }) {
             {institutionalValues.map((val) => (
               <div key={val.id} className={`coe-value-card ${val.gradientClass}`}>
                 <div className="coe-value-card-header">
-                  <span className="coe-value-icon">{val.icon}</span>
+                  <span className="coe-value-icon">
+                    <VisualIcon name={val.icon} size={22} variant="navy" />
+                  </span>
                   <h3 className="coe-value-title">{val.title}</h3>
                 </div>
 
@@ -328,7 +325,9 @@ export default function CenterOfExcellence({ onNavigateHome }) {
           <div className="coe-special-offer-banner">
             <div className="offer-main-content">
               <div className="offer-heading-row">
-                <span className="offer-gift-icon">🎁</span>
+                <span className="offer-gift-icon">
+                  <Sparkles size={20} className="text-brand-green" />
+                </span>
                 <span className="offer-main-text">
                   SPECIAL OFFER: INTEGRATION COST WAIVED FOR THE FIRST 15 PARTNER INSTITUTIONS.
                 </span>

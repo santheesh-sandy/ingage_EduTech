@@ -74,7 +74,7 @@ export const contactData = {
   coursesOfInterest: [
     "Google Cloud Engineering (ACE)",
     "Google Data Analytics",
-    "Google AI & Machine Learning",
+    "Generative AI (GEN AI)",
     "Google Cybersecurity Specialization",
     "Google IT Automation with Python",
     "Google UX / Spatial Interaction Design",

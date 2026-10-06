@@ -9,10 +9,12 @@
   flex-direction: column;
   align-items: center;
   background-color: #000000;
+  overflow: visible;
 }
 
 .hero-fullscreen-container {
   position: relative;
+  z-index: 25;
   width: 100%;
   max-width: 1903px;
   margin: 0 auto;
@@ -23,9 +25,17 @@
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  overflow: hidden;
+  overflow: visible;
   background-color: #000000;
-  contain: paint;
+}
+
+/* Background Video Layer with Isolated Overflow Bounds */
+.hero-video-background-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
 }
 
 /* Background Video: 100% Native Clarity with Parallax Bounds */
@@ -46,8 +56,7 @@
 }
 
 /* Subtle Lower Scrim for Crisp Contrast on Controls */
-.hero-fullscreen-container::after {
-  content: "";
+.hero-video-scrim {
   position: absolute;
   bottom: 0;
   left: 0;
@@ -65,7 +74,7 @@
 /* Main Floating Content: Bottom-Aligned Row Layout */
 .hero-fullscreen-content {
   position: relative;
-  z-index: 5;
+  z-index: 20;
   width: 100%;
   max-width: 1380px;
   margin: 0 auto;
@@ -74,6 +83,7 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
+  overflow: visible;
 }
 
 /* Search Bar Wrapper & Capsule */
@@ -82,7 +92,8 @@
   width: 100%;
   max-width: 640px;
   margin-bottom: 18px;
-  z-index: 20;
+  z-index: 9999;
+  overflow: visible;
 }
 
 .hero-search-capsule {
@@ -106,6 +117,23 @@
               0 0 0 3px rgba(118, 184, 42, 0.35);
   border-color: var(--brand-green, #76b82a);
   transform: translateY(-2px);
+}
+
+.hero-search-capsule.hero-search-capsule-highlighted {
+  background: #ffffff;
+  border-color: var(--brand-green, #76b82a);
+  animation: heroSearchPulse 0.85s ease-in-out 3 alternate;
+}
+
+@keyframes heroSearchPulse {
+  0% {
+    box-shadow: 0 0 0 2px rgba(118, 184, 42, 0.35), 0 14px 35px rgba(0, 0, 0, 0.28);
+    transform: translateY(-1px) scale(1);
+  }
+  100% {
+    box-shadow: 0 0 0 6px rgba(118, 184, 42, 0.55), 0 22px 50px rgba(21, 66, 143, 0.3);
+    transform: translateY(-3px) scale(1.015);
+  }
 }
 
 .search-icon-wrap {
@@ -569,7 +597,7 @@
   padding: 10px 20px;
   margin: 0;
   box-shadow: none;
-  z-index: 10;
+  z-index: 5;
   flex-shrink: 0;
 }
 

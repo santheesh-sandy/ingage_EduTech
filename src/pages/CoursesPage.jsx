@@ -16,7 +16,7 @@ const getInitialSearch = () => {
   return (new URLSearchParams(window.location.search).get("search") || "").slice(0, 100);
 };
 
-export default function CoursesPage() {
+export default function CoursesPage({ onNavigate }) {
   const [searchQuery, setSearchQuery] = useState(getInitialSearch);
   const [selectedCategory, setSelectedCategory] = useState("ALL");
   const [selectedCourseForModal, setSelectedCourseForModal] = useState(null);
@@ -25,6 +25,15 @@ export default function CoursesPage() {
     const el = document.getElementById(sectionId);
     if (el) {
       el.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  const handleSelectCourse = (course) => {
+    const targetUrl = `/courses/${course.slug || course.id}`;
+    if (onNavigate) {
+      onNavigate(targetUrl);
+    } else {
+      window.location.pathname = targetUrl;
     }
   };
 
@@ -62,7 +71,7 @@ export default function CoursesPage() {
         const inDesc = (course.description || "").toLowerCase().includes(query);
         const inOverview = (course.overview || "").toLowerCase().includes(query);
         const inSkills = (course.skills || []).some((s) => s.toLowerCase().includes(query));
-        const inProjects = (course.projects || "").toLowerCase().includes(query);
+        const inProjects = (course.projectsSummary || course.projects || "").toLowerCase().includes(query);
 
         if (!inTitle && !inCat && !inDesc && !inOverview && !inSkills && !inProjects) {
           return false;
@@ -114,7 +123,7 @@ export default function CoursesPage() {
       {/* 4. Responsive Course Cards Grid */}
       <CourseGrid
         courses={filteredCourses}
-        onSelectCourse={(course) => setSelectedCourseForModal(course)}
+        onSelectCourse={handleSelectCourse}
         onResetFilters={handleResetFilters}
         totalCount={coursesList.length}
       />

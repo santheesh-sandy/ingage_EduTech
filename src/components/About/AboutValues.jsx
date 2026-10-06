@@ -33,7 +33,6 @@ export default function AboutValues() {
         {/* Section Header */}
         <div className="section-header center-text values-header-wrap">
           <div className="values-eyebrow-pill">
-            <Sparkles size={14} className="eyebrow-sparkle text-brand-green" />
             <span>CORE PRINCIPLES</span>
           </div>
 

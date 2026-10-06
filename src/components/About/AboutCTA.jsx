@@ -14,7 +14,6 @@ export default function AboutCTA({ onNavigateCourses, onNavigateCareers }) {
       <div className="container about-cta-container">
         <div className="about-cta-badge-wrap">
           <span className="cta-eyebrow">
-            <Sparkles size={13} className="text-green" />
             JOIN THE ECOSYSTEM
           </span>
         </div>

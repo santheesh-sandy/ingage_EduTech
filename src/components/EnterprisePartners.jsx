@@ -1,4 +1,5 @@
 import { approvedData } from "../data/approvedData";
+import { Check, Sparkles, ArrowRight } from "lucide-react";
 import "./EnterprisePartners.css";
 
 export default function EnterprisePartners() {
@@ -35,7 +36,6 @@ export default function EnterprisePartners() {
                     alt={`${partner.brand} Official Logo`}
                     className="partner-official-logo"
                     decoding="async"
-                    loading="lazy"
                   />
                 </div>
                 <span className="partner-headline-pill">
@@ -56,7 +56,7 @@ export default function EnterprisePartners() {
                 <div className="partner-pills-row">
                   {partner.features.map((feat) => (
                     <span key={feat} className="partner-feat-tag">
-                      <span className="feat-check-icon">✓</span>
+                      <Check size={13} className="feat-check-icon text-brand-green" />
                       <span>{feat}</span>
                     </span>
                   ))}
@@ -66,7 +66,7 @@ export default function EnterprisePartners() {
               {/* 4. Footer Actions & Semester Credit Badge */}
               <div className="partner-card-footer">
                 <div className="partner-avail-badge">
-                  <span className="avail-icon">★</span>
+                  <Sparkles size={13} className="avail-icon" />
                   <span>Available for Semester Credit Integration</span>
                 </div>
                 <a
@@ -74,7 +74,7 @@ export default function EnterprisePartners() {
                   className="partner-link"
                 >
                   <span>Request Syllabus</span>
-                  <span className="link-arrow">→</span>
+                  <ArrowRight size={13} className="link-arrow" />
                 </a>
               </div>
             </div>

@@ -90,8 +90,6 @@ export default function CareersHero({ onExploreClick, onSectionJump }) {
         {/* Eyebrow Pill */}
         <div className="careers-hero-eyebrow-wrap">
           <span className="careers-hero-eyebrow">
-            <span className="eyebrow-pulse-dot" />
-            <Sparkles size={13} className="hero-eyebrow-icon" />
             CAREERS AT INGAGE · EXPLORE WHAT'S NEXT
           </span>
         </div>
@@ -99,7 +97,7 @@ export default function CareersHero({ onExploreClick, onSectionJump }) {
         {/* Main Heading */}
         <h1 className="careers-hero-fullscreen-title">
           BUILD YOUR FUTURE <br />
-          <span className="title-gradient-accent">WITH INGAGE</span>
+          <span className="careers-hero-gradient-text">WITH INGAGE</span>
         </h1>
 
         {/* Tagline */}

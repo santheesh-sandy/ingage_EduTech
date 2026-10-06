@@ -57,8 +57,6 @@ export default function CareerCategories({ onSelectCategory }) {
         <div className="section-header center-text">
           <div className="career-cat-eyebrow-wrap">
             <span className="section-eyebrow section-eyebrow-green">
-              <span className="eyebrow-dot" />
-              <Sparkles size={13} className="text-green" />
               PATHWAYS
             </span>
           </div>

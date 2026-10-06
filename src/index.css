@@ -58,6 +58,48 @@
   --font-heading: 'Plus Jakarta Sans', 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
   /* Layout */
   --container-max: 1240px;
   --section-spacing: 96px;
@@ -81,8 +123,6 @@ body {
   background-color: var(--bg-white);
   color: var(--color-primary);
   line-height: 1.65;
-  overflow-x: hidden;
-  /* clip (where supported) hides sideways overflow without breaking position: sticky */
   overflow-x: clip;
 }
 
@@ -162,13 +202,25 @@ button {
   border-color: rgba(128, 188, 0, 0.25);
 }
 
-.eyebrow-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: var(--brand-green);
-  display: inline-block;
-  flex-shrink: 0;
+.eyebrow-dot,
+.pill-dot-green,
+.channels-kicker-dot,
+.eyebrow-pulse-dot,
+.pill-pulse-dot,
+.about-pulse-dot,
+.tag-dot,
+.eyebrow-sparkle,
+.hero-sparkle-icon,
+.hero-eyebrow-icon,
+.hero-kicker-icon,
+.pill-badge-icon,
+.section-eyebrow svg,
+.kicker-pill svg,
+.badge-pill svg,
+.hero-kicker svg,
+.hero-eyebrow-pill svg,
+.section-kicker svg {
+  display: none !important;
 }
 
 .section-header {
@@ -280,11 +332,13 @@ button {
 }
 
 /* Brand Text Helpers */
-.text-green {
-  color: var(--brand-green) !important;
+.text-green,
+.brand-green-text {
+  color: var(--brand-green-dark) !important;
 }
 
-.text-navy {
+.text-navy,
+.brand-navy-text {
   color: var(--brand-navy) !important;
 }
 

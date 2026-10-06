@@ -17,8 +17,6 @@ export default function ApplyHero({ onExploreClick }) {
           <div className="apply-hero-content">
             <div className="apply-hero-badge-wrap">
               <span className="section-eyebrow">
-                <span className="eyebrow-dot" />
-                <Sparkles size={13} className="text-green" />
                 {badge}
               </span>
             </div>

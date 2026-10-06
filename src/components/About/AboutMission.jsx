@@ -33,13 +33,13 @@ export default function AboutMission() {
         {/* 3 Core Mission Pillars */}
         <div className="about-mission-pillars-grid">
           {pillars.map((pillar, idx) => (
-            <div key={idx} className="mission-pillar-card">
-              <div className="pillar-top-row">
-                <span className="pillar-num">0{idx + 1}</span>
-                <CheckCircle2 size={16} className="text-green" />
+            <div key={idx} className="about-mission-pillar-card">
+              <div className="about-mission-pillar-top">
+                <span className="about-mission-pillar-num">0{idx + 1}</span>
+                <CheckCircle2 size={18} className="about-mission-pillar-icon" />
               </div>
-              <h3 className="pillar-title">{pillar.title}</h3>
-              <p className="pillar-desc">{pillar.desc}</p>
+              <h3 className="about-mission-pillar-title">{pillar.title}</h3>
+              <p className="about-mission-pillar-desc">{pillar.desc}</p>
             </div>
           ))}
         </div>

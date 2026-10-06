@@ -1,6 +1,7 @@
 import React from "react";
 import { whoIsThisFor } from "../../data/internshipData";
 import { CheckCircle2 } from "lucide-react";
+import VisualIcon from "../common/VisualIcon";
 import "./InternshipEligibility.css";
 
 export default function InternshipEligibility() {
@@ -22,7 +23,12 @@ export default function InternshipEligibility() {
           {whoIsThisFor.map((item, idx) => (
             <div key={idx} className="intern-audience-card">
               <div className="audience-card-top">
-                <span className="audience-emoji">{item.icon}</span>
+                <VisualIcon
+                  name={item.icon}
+                  size={22}
+                  variant={idx % 2 === 0 ? "navy" : "green"}
+                  showHalo={true}
+                />
                 <CheckCircle2 size={16} className="audience-check text-green" />
               </div>
               <h3 className="audience-title">{item.title}</h3>

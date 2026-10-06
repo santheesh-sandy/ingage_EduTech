@@ -7,11 +7,11 @@ import OpportunityCard from "../components/apply/OpportunityCard";
 import ApplicationForm from "../components/apply/ApplicationForm";
 import ApplicationSuccess from "../components/apply/ApplicationSuccess";
 import { sampleOpportunities, careerJourneys } from "../data/applyData";
-import { Sparkles, ArrowRight, RotateCcw } from "lucide-react";
+import { Search, ArrowRight, RotateCcw } from "lucide-react";
 import "./Apply.css";
 
 export default function Apply({ onNavigate }) {
-  const [selectedJourney, setSelectedJourney] = useState("students");
+  const [selectedJourney, setSelectedJourney] = useState(null);
   const [activeCategory, setActiveCategory] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLocation, setSelectedLocation] = useState("All Locations");
@@ -31,17 +31,23 @@ export default function Apply({ onNavigate }) {
 
   // Compute active journey object & label
   const currentJourneyObj = useMemo(() => {
-    return careerJourneys.find((j) => j.id === selectedJourney) || careerJourneys[0];
+    return careerJourneys.find((j) => j.id === selectedJourney) || null;
   }, [selectedJourney]);
 
-  // Dynamic category counts
+  // Dynamic category counts matching the active journey filter
   const categoryCounts = useMemo(() => {
-    const counts = { ALL: sampleOpportunities.length };
-    sampleOpportunities.forEach((opp) => {
+    const relevantOpps = selectedJourney
+      ? sampleOpportunities.filter(
+          (opp) => !opp.targetJourney || opp.targetJourney.includes(selectedJourney)
+        )
+      : sampleOpportunities;
+
+    const counts = { ALL: relevantOpps.length };
+    relevantOpps.forEach((opp) => {
       counts[opp.category] = (counts[opp.category] || 0) + 1;
     });
     return counts;
-  }, []);
+  }, [selectedJourney]);
 
   // Filter opportunities based on journey, category, search query, location, department
   const filteredOpportunities = useMemo(() => {
@@ -133,7 +139,7 @@ export default function Apply({ onNavigate }) {
         onDepartmentChange={setSelectedDepartment}
         onReset={handleResetFilters}
         totalResultsCount={filteredOpportunities.length}
-        activeJourneyFilter={selectedJourney ? currentJourneyObj.title : null}
+        activeJourneyFilter={currentJourneyObj ? currentJourneyObj.title : null}
         onClearJourneyFilter={() => setSelectedJourney(null)}
       />
 
@@ -153,7 +159,7 @@ export default function Apply({ onNavigate }) {
           ) : (
             <div className="no-opp-results-card">
               <div className="no-results-icon-wrap">
-                <Sparkles size={28} className="text-green" />
+                <Search size={28} className="text-green" />
               </div>
               <h3 className="no-results-title">No opportunities found</h3>
               <p className="no-results-desc">
@@ -197,7 +203,7 @@ export default function Apply({ onNavigate }) {
       {isFormOpen && (
         <ApplicationForm
           opportunity={applyingOpportunity}
-          journeyType={currentJourneyObj.journeyType}
+          journeyType={currentJourneyObj ? currentJourneyObj.journeyType : "STUDENT"}
           onClose={() => setIsFormOpen(false)}
           onSubmitSuccess={handleFormSuccess}
         />

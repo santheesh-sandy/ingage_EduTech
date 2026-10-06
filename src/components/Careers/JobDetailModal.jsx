@@ -193,7 +193,7 @@ export default function JobDetailModal({ job, onClose }) {
             /* Application Success State */
             <div className="job-apply-success">
               <div className="success-icon-wrap">
-                <Sparkles size={36} className="text-green" />
+                <CheckCircle2 size={36} className="text-green" />
               </div>
               <h3 className="success-title">{submitVia === "email" ? "Almost Done!" : "Application Submitted!"}</h3>
               {submitVia === "email" ? (
@@ -306,8 +306,8 @@ export default function JobDetailModal({ job, onClose }) {
                     />
                   </div>
                   {formData.resumeFile && (
-                    <span style={{ fontSize: "12px", color: "#059669", fontWeight: 600, display: "inline-block", marginTop: "4px" }}>
-                      ✓ Selected: {formData.resumeFile.name} ({(formData.resumeFile.size / 1024).toFixed(1)} KB)
+                    <span style={{ fontSize: "12px", color: "#059669", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: "4px", marginTop: "4px" }}>
+                      <CheckCircle2 size={13} /> Selected: {formData.resumeFile.name} ({(formData.resumeFile.size / 1024).toFixed(1)} KB)
                     </span>
                   )}
                 </div>

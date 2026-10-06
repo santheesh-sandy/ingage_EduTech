@@ -53,7 +53,7 @@ export const internshipStorySteps = [
     title: "Portfolio Development & Professional Growth",
     description:
       "Collaborate in agile engineering squads, participate in technical code reviews, document project architectures, and build tangible proof of your abilities.",
-    bgImage: "/assets/hero/ingage-1.jpg",
+    bgImage: "/images/about/about-team.jpg",
     accent: "navy",
     tagline: "CAREER LAUNCHPAD",
   },
@@ -197,7 +197,7 @@ export const internshipDomains = [
     id: "3d-design",
     title: "3D Design & Animation",
     description: "Model, unwrap, texture, and rig detailed hard-surface machinery and industrial environment assets.",
-    image: "/assets/hero/ingage-3.jpg",
+    image: "/images/about/about-technology.jpg",
     badge: "3D & VISUAL CRAFT",
   },
   {
@@ -232,7 +232,7 @@ export const internshipDomains = [
     id: "software-dev",
     title: "Software Development",
     description: "Develop robust React frontend interfaces, cloud APIs, and microservices supporting InGage platforms.",
-    image: "/assets/hero/ingage-2.jpg",
+    image: "/assets/courses/track-fullstack-dev.jpg",
     badge: "FULL-STACK ARCHITECTURE",
   },
   {
@@ -297,7 +297,7 @@ export const projectExperienceCategories = [
     category: "AR Experience",
     title: "Interactive Industrial Equipment HUD",
     description: "Mobile and headset-based AR overlays that guide operators through mechanical maintenance procedures in real time.",
-    image: "/assets/hero/ingage-3.jpg",
+    image: "/images/about/about-technology.jpg",
     tech: ["Unity", "ARKit/ARCore", "Spatial Anchoring", "C#"],
   },
   {
@@ -351,32 +351,32 @@ export const whoIsThisFor = [
   {
     title: "Final-Year Students",
     desc: "Seeking rigorous capstone projects and hands-on technical validation before entering full-time engineering careers.",
-    icon: "🎓",
+    icon: "final-year",
   },
   {
     title: "Undergraduate Students",
     desc: "Looking to explore practical emerging technologies during semester breaks and academic terms.",
-    icon: "📚",
+    icon: "undergrad",
   },
   {
     title: "Engineering Students",
     desc: "From Computer Science, ECE, EEE, Mechatronics, Mechanical, and allied engineering disciplines.",
-    icon: "⚙️",
+    icon: "engineering",
   },
   {
     title: "Technology Enthusiasts",
     desc: "Self-driven makers with strong curiosity for 3D graphics, robotics, machine learning, and hardware.",
-    icon: "💡",
+    icon: "enthusiasts",
   },
   {
     title: "Recent Graduates",
     desc: "Transitioning into modern spatial computing, AI, or embedded systems domains with portfolio building.",
-    icon: "🚀",
+    icon: "graduates",
   },
   {
     title: "Students in Emerging Tech",
     desc: "Passionate about building real spatial applications, IoT grids, and industrial automation solutions.",
-    icon: "🌐",
+    icon: "emerging-tech",
   },
 ];
 

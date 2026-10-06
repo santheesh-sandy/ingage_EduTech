@@ -164,28 +164,42 @@
 .opp-skills-strip {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
   gap: 6px;
-  margin-bottom: 22px;
-  flex-grow: 1;
+  margin-top: 2px;
+  margin-bottom: 20px;
 }
 
 .opp-skill-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-size: 11.5px;
   font-weight: 600;
+  line-height: 1;
   color: var(--color-secondary);
-  background: #ffffff;
+  background: #f8fafc;
   border: 1px solid var(--border-subtle);
-  padding: 3px 9px;
-  border-radius: var(--radius-pill);
+  padding: 6px 11px;
+  border-radius: 9999px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  white-space: nowrap;
 }
 
 .opp-skill-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-size: 11px;
   font-weight: 700;
+  line-height: 1;
   color: var(--brand-navy);
   background: var(--brand-navy-light);
-  padding: 3px 8px;
-  border-radius: var(--radius-pill);
+  border: 1px solid rgba(21, 66, 143, 0.14);
+  padding: 6px 9px;
+  border-radius: 9999px;
+  white-space: nowrap;
 }
 
 /* 6. Card Footer Button */

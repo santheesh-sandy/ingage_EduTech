@@ -4,11 +4,9 @@ import "./CourseFilter.css";
 const CATEGORIES = [
   { id: "ALL", label: "ALL" },
   { id: "CLOUD", label: "CLOUD" },
-  { id: "DATA", label: "DATA" },
-  { id: "CYBERSECURITY", label: "CYBERSECURITY" },
   { id: "AI & ML", label: "AI & ML" },
-  { id: "IT", label: "IT" },
-  { id: "DESIGN", label: "DESIGN" },
+  { id: "CYBERSECURITY", label: "CYBERSECURITY" },
+  { id: "DATA", label: "DATA" },
 ];
 
 export default function CourseFilter({ activeCategory, onSelectCategory, counts = {} }) {

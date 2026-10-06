@@ -15,6 +15,8 @@ export default function BrandLogo({ className = "", size = "normal" }) {
         width={Math.round(height * LOGO_RATIO)}
         height={height}
         className="brand-logo-img"
+        loading="eager"
+        fetchPriority="high"
         decoding="async"
       />
     </span>

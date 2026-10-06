@@ -78,7 +78,7 @@ export const lifeAtIngage = [
     tag: "INCLUSIVE & PURPOSE-DRIVEN",
     description:
       "A culture rooted in curiosity, mutual respect, and high autonomy. We value makers who question assumptions, experiment boldly, and take pride in craft.",
-    image: "/assets/hero/ingage-1.jpg",
+    image: "/images/about/about-team.jpg",
   },
   {
     id: "growth",
@@ -86,7 +86,7 @@ export const lifeAtIngage = [
     tag: "CONTINUOUS UPSKILLING",
     description:
       "Weekly technical deep dives, sponsored certifications from Google, IBM, and Oracle, patent filing support, and access to state-of-the-art hardware sandboxes.",
-    image: "/assets/hero/ingage-2.jpg",
+    image: "/images/about/about-technology.jpg",
   },
   {
     id: "innovation",
@@ -94,7 +94,7 @@ export const lifeAtIngage = [
     tag: "CROSS-DISCIPLINARY CRAFT",
     description:
       "Engineers, 3D artists, hardware specialists, and instructional designers collaborating closely to turn visionary concepts into scalable reality.",
-    image: "/assets/hero/ingage-3.jpg",
+    image: "/images/about/about-innovation.jpg",
   },
 ];
 

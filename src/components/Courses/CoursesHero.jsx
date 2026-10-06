@@ -240,8 +240,6 @@ export default function CoursesHero({ onExploreClick, onPartnersClick }) {
           <div className="courses-hero-content">
             <div className="courses-hero-badge-wrap">
               <span className="section-eyebrow courses-eyebrow-brand">
-                <span className="eyebrow-dot" />
-                <Sparkles size={13} className="text-brand-green" />
                 {badge}
               </span>
             </div>

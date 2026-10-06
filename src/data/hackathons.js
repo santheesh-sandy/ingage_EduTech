@@ -11,6 +11,7 @@ export const activeHackathons = [
     badge: "REGISTRATIONS OPEN",
     statusColor: "emerald",
     domain: "Cloud Computing & DevSecOps",
+    image: "/assets/courses/track-devops-engineer.jpg",
     targetTools: ["Google Cloud Platform (GCP)", "Kubernetes (GKE)", "Terraform", "Falco", "Prometheus"],
     description:
       "Design and deploy hardened multi-region Kubernetes infrastructure capable of sustaining simulated zero-day attack vectors while maintaining 99.99% service availability under heavy telemetry loads.",
@@ -28,6 +29,7 @@ export const activeHackathons = [
     badge: "SUBMISSIONS ACTIVE",
     statusColor: "blue",
     domain: "Edge AI & Robotics",
+    image: "/assets/coe/robotics-lab.jpg",
     targetTools: ["ARM Cortex-M55", "ROS 2", "Edge Impulse", "TensorFlow Lite Micro", "FreeRTOS"],
     description:
       "Develop edge-quantized vision models executing on ultra-low-power microcontrollers for real-time obstacle avoidance and crop health anomaly scoring with zero cloud latency dependencies.",
@@ -49,6 +51,7 @@ export const previousHackathons = [
     domain: "Cloud Security, SIEM & DevSecOps",
     badge: "CONCLUDED • FEB 2026",
     prize: "₹2,50,000 Total Grant",
+    image: "/assets/courses/gcp-cyber.jpg",
     targetTools: [
       "Google Cloud Platform (GCP)",
       "Kubernetes (GKE)",
@@ -152,6 +155,7 @@ export const previousHackathons = [
     domain: "Spatial Computing, Extended Reality (XR) & Unity/Unreal",
     badge: "CONCLUDED • OCT 2025",
     prize: "₹2,00,000 Total Grant",
+    image: "/assets/coe/metaverse-lab.jpg",
     targetTools: [
       "Unity 3D (URP)",
       "Unreal Engine 5",
@@ -255,6 +259,7 @@ export const previousHackathons = [
     domain: "Embedded Systems, Edge AI, Industrial IoT & FreeRTOS",
     badge: "CONCLUDED • JUL 2025",
     prize: "₹2,00,000 Total Grant",
+    image: "/assets/coe/agritech-lab.jpg",
     targetTools: [
       "ARM Cortex-M4 / M33",
       "ESP32-S3 Microcontroller",

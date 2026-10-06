@@ -11,7 +11,6 @@ export default function CoursesCTA({ onExploreTracks }) {
           
           <div className="courses-cta-content">
             <span className="courses-cta-badge courses-eyebrow-brand">
-              <Sparkles size={13} className="text-brand-green" />
               CAMPUS &amp; STUDENT ADMISSIONS
             </span>
 

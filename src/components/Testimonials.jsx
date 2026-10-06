@@ -1,7 +1,7 @@
 import React from "react";
 import { approvedData } from "../data/approvedData";
 import { useTranslation } from "react-i18next";
-import { Quote, CheckCircle2 } from "lucide-react";
+import { Quote, CheckCircle2, Star } from "lucide-react";
 import "./Testimonials.css";
 
 export default function Testimonials({ onNavigate }) {
@@ -45,8 +45,10 @@ export default function Testimonials({ onNavigate }) {
                   )}
                 </div>
 
-                <div className="testimonial-rating-stars" title="5 Star Rating">
-                  {"★".repeat(5)}
+                <div className="testimonial-rating-stars" title="5 Star Rating" style={{ display: "inline-flex", gap: "2px", color: "#f59e0b" }}>
+                  {[...Array(5)].map((_, sIdx) => (
+                    <Star key={sIdx} size={14} fill="#f59e0b" strokeWidth={0} />
+                  ))}
                 </div>
               </div>
 

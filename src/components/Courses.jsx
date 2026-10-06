@@ -2,30 +2,37 @@ import React, { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import CourseFilter from "./Courses/CourseFilter";
 import CourseCard from "./Courses/CourseCard";
-import CourseInquiryModal from "./Courses/CourseInquiryModal";
+import { GOOGLE_COURSES_LIST } from "../data/coursesData";
 import { approvedData } from "../data/approvedData";
 import "./Courses.css";
 
 export default function Courses({ onNavigate }) {
   const { t } = useTranslation();
-  const { googleTracks } = approvedData;
   const [activeCategory, setActiveCategory] = useState("ALL");
-  const [selectedCourseForModal, setSelectedCourseForModal] = useState(null);
 
-  // Compute course counts per category
+  // Compute course counts per category for the 5 Google Certified programs
   const categoryCounts = useMemo(() => {
-    const counts = { total: googleTracks.catalog.length };
-    googleTracks.catalog.forEach((course) => {
+    const counts = { total: GOOGLE_COURSES_LIST.length, ALL: GOOGLE_COURSES_LIST.length };
+    GOOGLE_COURSES_LIST.forEach((course) => {
       counts[course.category] = (counts[course.category] || 0) + 1;
     });
     return counts;
-  }, [googleTracks.catalog]);
+  }, []);
 
   // Filtered course catalog
   const filteredCourses = useMemo(() => {
-    if (activeCategory === "ALL") return googleTracks.catalog;
-    return googleTracks.catalog.filter((c) => c.category === activeCategory);
-  }, [activeCategory, googleTracks.catalog]);
+    if (activeCategory === "ALL") return GOOGLE_COURSES_LIST;
+    return GOOGLE_COURSES_LIST.filter((c) => c.category === activeCategory);
+  }, [activeCategory]);
+
+  const handleSelectCourse = (course) => {
+    const targetUrl = `/courses/${course.slug || course.id}`;
+    if (onNavigate) {
+      onNavigate(targetUrl);
+    } else {
+      window.location.pathname = targetUrl;
+    }
+  };
 
   return (
     <section className="section courses-redesigned-root" id="courses">
@@ -49,13 +56,13 @@ export default function Courses({ onNavigate }) {
             </h2>
 
             <p className="courses-editorial-sub">
-              {t("courses.subtitle", { defaultValue: "InGage is Google's Official Training Partner in India, delivering 6 certified course tracks on campus with instructor-led sessions, real Cloud lab access, 5+ industry projects, and an exclusive 50% discount on Google certification exams." })}
+              {t("courses.subtitle", { defaultValue: `InGage is Google's Official Training Partner in India, delivering ${GOOGLE_COURSES_LIST.length} certified course tracks on campus with instructor-led sessions, real Cloud lab access, 5+ industry projects, and an exclusive 50% discount on Google certification exams.` })}
             </p>
           </div>
 
           <div className="header-meta-side">
             <div className="tracks-counter-badge">
-              <strong className="counter-val">06</strong>
+              <strong className="counter-val">{GOOGLE_COURSES_LIST.length < 10 ? `0${GOOGLE_COURSES_LIST.length}` : GOOGLE_COURSES_LIST.length}</strong>
               <span className="counter-lbl">CAREER TRACKS</span>
             </div>
           </div>
@@ -74,13 +81,7 @@ export default function Courses({ onNavigate }) {
             <CourseCard
               key={course.id}
               course={course}
-              onSelectCourse={() => {
-                if (onNavigate) {
-                  onNavigate("/courses");
-                } else {
-                  window.location.pathname = "/courses";
-                }
-              }}
+              onSelectCourse={handleSelectCourse}
             />
           ))}
         </div>
@@ -101,13 +102,6 @@ export default function Courses({ onNavigate }) {
           </div>
         </div>
       </div>
-
-      {/* Course Inquiry Modal */}
-      <CourseInquiryModal
-        course={selectedCourseForModal}
-        isOpen={!!selectedCourseForModal}
-        onClose={() => setSelectedCourseForModal(null)}
-      />
     </section>
   );
 }

@@ -39,7 +39,6 @@ export default function CenterOfExcellence({ onNavigate }) {
                   alt={`${tech.name} Lab`}
                   className="coe-card-img"
                   decoding="async"
-                  loading="lazy"
                 />
                 <div className="coe-img-overlay">
                   <span className="coe-badge-sub">{tech.sub}</span>

@@ -46,7 +46,7 @@ export default function InternshipImmersive({ onExplorePrograms }) {
       <div className="container intern-immersive-container">
         <div className="intern-immersive-content">
           <span className="intern-immersive-badge">
-            <Sparkles size={13} className="text-green" /> THE TRANSFORMATIONAL SHIFT
+            THE TRANSFORMATIONAL SHIFT
           </span>
 
           <h2 className="intern-immersive-headline">
