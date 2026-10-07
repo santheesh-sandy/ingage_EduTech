@@ -13,6 +13,9 @@
   width: min(1060px, calc(100vw - 32px));
   max-width: calc(100vw - 32px);
   max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 18px;
@@ -26,6 +29,23 @@
               visibility 0.22s ease;
   z-index: 1050;
   box-sizing: border-box;
+}
+
+.courses-mega-menu-root::-webkit-scrollbar {
+  width: 5px;
+}
+
+.courses-mega-menu-root::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.courses-mega-menu-root::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+.courses-mega-menu-root::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }
 
 /* Invisible hover bridge to maintain hover when moving from navbar to mega-menu */
@@ -176,9 +196,10 @@
 /* Scrollable List Container */
 .mega-col-scrollable-list {
   flex: 1 1 auto;
-  max-height: clamp(200px, 34vh, 265px);
+  max-height: clamp(260px, 45vh, 360px);
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 2px;
