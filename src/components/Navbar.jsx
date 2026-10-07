@@ -1,6 +1,19 @@
 import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Search, ArrowRight, ChevronDown, Briefcase, GraduationCap, Trophy, Video } from "lucide-react";
+import {
+  Search,
+  ArrowRight,
+  ChevronDown,
+  Briefcase,
+  GraduationCap,
+  Trophy,
+  Video,
+  Home,
+  Award,
+  Users,
+  Mail,
+  Layers,
+} from "lucide-react";
 import BrandLogo from "./common/BrandLogo";
 import CoursesMegaMenu, { JobReadyTrainingLogo, ProjectBasedLearningLogo, GoogleOfficialLogo } from "./CoursesMegaMenu";
 import { useSearch } from "../context/SearchContext";
@@ -399,23 +412,25 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
 
   // Main Desktop Navigation Link Structure
   const navLinks = [
-    { key: "home", label: t("navbar.home", { defaultValue: "HOME" }), path: "/", targetId: "home" },
+    { key: "home", label: t("navbar.home", { defaultValue: "HOME" }), path: "/", targetId: "home", icon: Home },
     {
       key: "courses",
       label: t("navbar.courses", { defaultValue: "COURSES" }),
       path: "/courses",
       hasDropdown: true,
       targetId: "courses",
+      icon: GraduationCap,
     },
     {
       key: "opportunities",
       label: t("navbar.opportunities", { defaultValue: "OPPORTUNITIES" }),
       path: "/careers",
       hasDropdown: true,
+      icon: Briefcase,
     },
-    { key: "coe", label: t("navbar.centerOfExcellence", { defaultValue: "CENTER OF EXCELLENCE" }), path: "/center-of-excellence", targetId: "coe" },
-    { key: "about", label: t("navbar.aboutUs", { defaultValue: "ABOUT US" }), path: "/about-us", targetId: "about" },
-    { key: "contact", label: t("navbar.contactUs", { defaultValue: "CONTACT US" }), path: "/contact-us", targetId: "contact" },
+    { key: "coe", label: t("navbar.centerOfExcellence", { defaultValue: "CENTER OF EXCELLENCE" }), path: "/center-of-excellence", targetId: "coe", icon: Award },
+    { key: "about", label: t("navbar.aboutUs", { defaultValue: "ABOUT US" }), path: "/about-us", targetId: "about", icon: Users },
+    { key: "contact", label: t("navbar.contactUs", { defaultValue: "CONTACT US" }), path: "/contact-us", targetId: "contact", icon: Mail },
   ];
 
   // 1. Courses Dropdown Sub-Items
@@ -542,6 +557,18 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
       if (coursesDropdownTimeoutRef.current) clearTimeout(coursesDropdownTimeoutRef.current);
     };
   }, []);
+
+  // Prevent background scrolling when mobile menu is open
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileMenuOpen]);
 
   const handleNavbarSearchClick = (e) => {
     e.preventDefault();
@@ -768,8 +795,10 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
       {/* Mobile Navigation Drawer */}
       <div id="mobile-nav-drawer" className={`mobile-nav-drawer ${mobileMenuOpen ? "drawer-open" : ""}`}>
         <div className="mobile-nav-inner">
-          <nav className="mobile-nav-links">
+          <nav className="mobile-nav-links" aria-label="Mobile Navigation">
             {navLinks.map((link) => {
+              const IconComponent = link.icon;
+
               // Mobile Courses Accordion
               if (link.key === "courses") {
                 return (
@@ -781,8 +810,8 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
                       aria-expanded={mobileCoursesOpen}
                     >
                       <span className="mobile-nav-btn-text">
-                        <GraduationCap size={15} className="mobile-nav-prefix-icon" />
-                        <span>{link.label}</span>
+                        {IconComponent && <IconComponent size={17} className="mobile-nav-prefix-icon" />}
+                        <span className="mobile-nav-label-text">{link.label}</span>
                       </span>
                       <ChevronDown
                         size={16}
@@ -791,105 +820,7 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
                     </button>
 
                     <div className={`mobile-subnav-panel ${mobileCoursesOpen ? "panel-expanded" : ""}`}>
-                      {/* Sub-Category 1: Job-Ready Training */}
-                      <div className="mobile-category-block">
-                        <button
-                          type="button"
-                          className="mobile-category-header-btn"
-                          onClick={() => setMobileJobReadyOpen((prev) => !prev)}
-                          aria-expanded={mobileJobReadyOpen}
-                        >
-                          <span className="mobile-cat-title-text">
-                            <JobReadyTrainingLogo size={22} />
-                            <span>Job-Ready Training</span>
-                          </span>
-                          <ChevronDown
-                            size={14}
-                            className={`mobile-cat-chevron ${mobileJobReadyOpen ? "chevron-open" : ""}`}
-                          />
-                        </button>
-                        {mobileJobReadyOpen && (
-                          <div className="mobile-category-items-list">
-                            {coursesMegaMenuData.jobReadyTraining.items.map((item) => (
-                              <a
-                                key={item.id}
-                                href={item.path}
-                                className="mobile-cat-item-link"
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  setMobileMenuOpen(false);
-                                  if (onNavigate) onNavigate(item.path);
-                                }}
-                              >
-                                <span className="mobile-cat-item-name">{item.title}</span>
-                              </a>
-                            ))}
-                            <a
-                              href={coursesMegaMenuData.jobReadyTraining.cta.path}
-                              className="mobile-cat-cta-link cta-green"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                setMobileMenuOpen(false);
-                                if (onNavigate) onNavigate(coursesMegaMenuData.jobReadyTraining.cta.path);
-                              }}
-                            >
-                              <span>{coursesMegaMenuData.jobReadyTraining.cta.label}</span>
-                              <ArrowRight size={13} />
-                            </a>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Sub-Category 2: Project-Based Learning */}
-                      <div className="mobile-category-block">
-                        <button
-                          type="button"
-                          className="mobile-category-header-btn"
-                          onClick={() => setMobileProjectsOpen((prev) => !prev)}
-                          aria-expanded={mobileProjectsOpen}
-                        >
-                          <span className="mobile-cat-title-text">
-                            <ProjectBasedLearningLogo size={22} />
-                            <span>Project-Based Learning</span>
-                          </span>
-                          <ChevronDown
-                            size={14}
-                            className={`mobile-cat-chevron ${mobileProjectsOpen ? "chevron-open" : ""}`}
-                          />
-                        </button>
-                        {mobileProjectsOpen && (
-                          <div className="mobile-category-items-list">
-                            {coursesMegaMenuData.projectBasedLearning.items.map((item) => (
-                              <a
-                                key={item.id}
-                                href={item.path}
-                                className="mobile-cat-item-link"
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  setMobileMenuOpen(false);
-                                  if (onNavigate) onNavigate(item.path);
-                                }}
-                              >
-                                <span className="mobile-cat-item-name">{item.title}</span>
-                              </a>
-                            ))}
-                            <a
-                              href={coursesMegaMenuData.projectBasedLearning.cta.path}
-                              className="mobile-cat-cta-link cta-navy"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                setMobileMenuOpen(false);
-                                if (onNavigate) onNavigate(coursesMegaMenuData.projectBasedLearning.cta.path);
-                              }}
-                            >
-                              <span>{coursesMegaMenuData.projectBasedLearning.cta.label}</span>
-                              <ArrowRight size={13} />
-                            </a>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Sub-Category 3: Google Certified Courses (ONLY 6 approved tracks) */}
+                      {/* Sub-Category 1: Google Certified Courses */}
                       <div className="mobile-category-block">
                         <button
                           type="button"
@@ -937,6 +868,107 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
                           </div>
                         )}
                       </div>
+
+                      {/* Sub-Category 2: Project-Based Learning (19 Tracks) */}
+                      <div className="mobile-category-block">
+                        <button
+                          type="button"
+                          className="mobile-category-header-btn"
+                          onClick={() => setMobileProjectsOpen((prev) => !prev)}
+                          aria-expanded={mobileProjectsOpen}
+                        >
+                          <span className="mobile-cat-title-text">
+                            <ProjectBasedLearningLogo size={20} />
+                            <span>Project-Based Learning</span>
+                          </span>
+                          <ChevronDown
+                            size={14}
+                            className={`mobile-cat-chevron ${mobileProjectsOpen ? "chevron-open" : ""}`}
+                          />
+                        </button>
+                        {mobileProjectsOpen && (
+                          <div className="mobile-category-items-list mobile-projects-scrollable-list">
+                            {coursesMegaMenuData.projectBasedLearning.items.map((item) => (
+                              <a
+                                key={item.id}
+                                href={item.path}
+                                className="mobile-cat-item-link"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  setMobileMenuOpen(false);
+                                  if (onNavigate) onNavigate(item.path);
+                                }}
+                              >
+                                <span className="mobile-cat-item-name">{item.title}</span>
+                                {item.categoryBadge && (
+                                  <span className="mobile-cat-badge">{item.categoryBadge}</span>
+                                )}
+                              </a>
+                            ))}
+                            <a
+                              href={coursesMegaMenuData.projectBasedLearning.cta.path}
+                              className="mobile-cat-cta-link cta-navy"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                setMobileMenuOpen(false);
+                                if (onNavigate) onNavigate(coursesMegaMenuData.projectBasedLearning.cta.path);
+                              }}
+                            >
+                              <span>{coursesMegaMenuData.projectBasedLearning.cta.label}</span>
+                              <ArrowRight size={13} />
+                            </a>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Sub-Category 3: Job-Ready Training */}
+                      <div className="mobile-category-block">
+                        <button
+                          type="button"
+                          className="mobile-category-header-btn"
+                          onClick={() => setMobileJobReadyOpen((prev) => !prev)}
+                          aria-expanded={mobileJobReadyOpen}
+                        >
+                          <span className="mobile-cat-title-text">
+                            <JobReadyTrainingLogo size={20} />
+                            <span>Job-Ready Training</span>
+                          </span>
+                          <ChevronDown
+                            size={14}
+                            className={`mobile-cat-chevron ${mobileJobReadyOpen ? "chevron-open" : ""}`}
+                          />
+                        </button>
+                        {mobileJobReadyOpen && (
+                          <div className="mobile-category-items-list">
+                            {coursesMegaMenuData.jobReadyTraining.items.map((item) => (
+                              <a
+                                key={item.id}
+                                href={item.path}
+                                className="mobile-cat-item-link"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  setMobileMenuOpen(false);
+                                  if (onNavigate) onNavigate(item.path);
+                                }}
+                              >
+                                <span className="mobile-cat-item-name">{item.title}</span>
+                              </a>
+                            ))}
+                            <a
+                              href={coursesMegaMenuData.jobReadyTraining.cta.path}
+                              className="mobile-cat-cta-link cta-green"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                setMobileMenuOpen(false);
+                                if (onNavigate) onNavigate(coursesMegaMenuData.jobReadyTraining.cta.path);
+                              }}
+                            >
+                              <span>{coursesMegaMenuData.jobReadyTraining.cta.label}</span>
+                              <ArrowRight size={13} />
+                            </a>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
                 );
@@ -953,8 +985,8 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
                       aria-expanded={mobileOpportunitiesOpen}
                     >
                       <span className="mobile-nav-btn-text">
-                        <Briefcase size={15} className="mobile-nav-prefix-icon" />
-                        <span>{link.label}</span>
+                        {IconComponent && <IconComponent size={17} className="mobile-nav-prefix-icon" />}
+                        <span className="mobile-nav-label-text">{link.label}</span>
                       </span>
                       <ChevronDown
                         size={16}
@@ -963,22 +995,24 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
                     </button>
 
                     <div className={`mobile-subnav-panel ${mobileOpportunitiesOpen ? "panel-expanded" : ""}`}>
-                      {opportunitiesDropdownItems.map((item) => {
-                        const ItemIcon = item.icon;
-                        return (
-                          <a
-                            key={item.key}
-                            href={item.path}
-                            className={`mobile-subnav-item ${item.isActive ? "subnav-item-active" : ""}`}
-                            onClick={(e) => handleSubItemClick(e, item.path)}
-                          >
-                            <div className={`mobile-subnav-icon-badge icon-box-${item.key}`}>
-                              <ItemIcon size={26} />
-                            </div>
-                            <span className="mobile-subnav-title">{item.label}</span>
-                          </a>
-                        );
-                      })}
+                      <div className="mobile-opportunities-items-list">
+                        {opportunitiesDropdownItems.map((item) => {
+                          const ItemIcon = item.icon;
+                          return (
+                            <a
+                              key={item.key}
+                              href={item.path}
+                              className={`mobile-subnav-item ${item.isActive ? "subnav-item-active" : ""}`}
+                              onClick={(e) => handleSubItemClick(e, item.path)}
+                            >
+                              <div className="mobile-subnav-icon-badge">
+                                <ItemIcon size={16} />
+                              </div>
+                              <span className="mobile-subnav-title">{item.label}</span>
+                            </a>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
                 );
@@ -998,15 +1032,20 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
                   className={`mobile-nav-link ${isActive ? "nav-link-active" : ""}`}
                   onClick={(e) => handleLinkClick(e, link)}
                 >
-                  {link.label}
+                  <span className="mobile-nav-btn-text">
+                    {IconComponent && <IconComponent size={17} className="mobile-nav-prefix-icon" />}
+                    <span className="mobile-nav-label-text">{link.label}</span>
+                  </span>
                 </a>
               );
             })}
           </nav>
 
+          {/* Bottom Bar: Compact Premium Login CTA */}
           <div className="mobile-nav-bottom-cta">
-            <a href={PORTAL_LOGIN_URL} className="btn btn-primary mobile-login-btn">
-              <span>Login</span>
+            <a href={PORTAL_LOGIN_URL} className="mobile-nav-login-btn">
+              <span>LOGIN</span>
+              <ArrowRight size={14} className="login-arrow-icon" />
             </a>
           </div>
         </div>

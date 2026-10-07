@@ -73,49 +73,49 @@ export const approvedData = {
   aboutCards: [
     {
       id: "coe-labs",
-      icon: "Building2",
+      icon: "🔬",
       title: "CoE Labs",
       description: "Set up advanced tech labs inside colleges.",
     },
     {
       id: "certified-courses",
-      icon: "Award",
+      icon: "📑",
       title: "Certified Courses",
       description: "Google, IBM & Oracle programs global certifications.",
     },
     {
       id: "practical-training",
-      icon: "Layers",
+      icon: "👏",
       title: "Practical Training",
       description: "Real projects building portfolio-ready skills.",
     },
     {
       id: "placements",
-      icon: "Briefcase",
+      icon: "💼",
       title: "Placements",
       description: "10,000+ students placed every year.",
     },
     {
       id: "internships",
-      icon: "Laptop",
+      icon: "👨‍💻",
       title: "Internships",
       description: "Gain practical experience. Available in-person or remote.",
     },
     {
       id: "hackathons",
-      icon: "Trophy",
+      icon: "🚀",
       title: "Hackathons",
       description: "Compete and build solutions. Join in-person or remote.",
     },
     {
       id: "seminars",
-      icon: "Users",
+      icon: "🎤",
       title: "Seminars",
       description: "Learn from industry leaders. Attend in-person or remote.",
     },
     {
       id: "bootcamps",
-      icon: "Zap",
+      icon: "🛠️",
       title: "Bootcamps",
       description: "Intense skill building sessions. Engage in-person or remote.",
     },
@@ -414,15 +414,15 @@ export const approvedData = {
       {
         quote:
           "The Google Cloud program was a game changer for my career. Vetting sandbox topologies and getting ACE certified paved my entry into core engineering roles.",
-        author: "Adithya V.",
-        institution: "Anna University Guindy",
+        author: "ABINESH K",
+        institution: "TJS Engineering College",
         track: "Google Cloud Engineering (ACE)",
       },
       {
         quote:
           "Building embedded RTOS IoT telemetry probes directly on our physical lab benches was a massive level-up. The hands-on curriculum support is world-class.",
-        author: "Meera R.",
-        institution: "SRM Institute of Science & Technology",
+        author: "NANDHINI RAMESH",
+        institution: "Ramachandra Engineering College",
         track: "Embedded & Edge IoT CoE",
       },
     ],

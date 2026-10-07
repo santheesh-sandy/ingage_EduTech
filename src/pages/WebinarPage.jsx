@@ -201,9 +201,11 @@ export default function WebinarPage() {
         <div className="container">
           <div className="section-head-center">
             <span className="section-kicker">THE DIFFERENCE</span>
-            <h2 className="section-title-large">Your Degree Gets You Started. Your Profile Gets You Noticed.</h2>
+            <h2 className="section-title-large">
+              Your Degree Gets You Started. <span className="text-highlight-green">Your Profile Gets You Noticed.</span>
+            </h2>
             <p className="section-lead-text">
-              Comparing a traditional applicant's uphill journey with InGage's structured 4-pillar career profile framework.
+              Comparing a traditional applicant's uphill journey with <strong className="text-brand-navy">InGage's</strong> structured 4-pillar career profile framework.
             </p>
           </div>
 
@@ -382,7 +384,9 @@ export default function WebinarPage() {
         <div className="container">
           <div className="section-head-center">
             <span className="section-kicker">BUILD YOUR CAREER PROFILE</span>
-            <h2 className="section-title-large">The 4 Core Pillars Covered in This Masterclass</h2>
+            <h2 className="section-title-large">
+              The 4 Core Pillars Covered in <span className="text-highlight-green">This Masterclass</span>
+            </h2>
             <p className="section-lead-text">
               We move beyond generic theoretical advice to give you actionable engineering frameworks you can deploy immediately.
             </p>
@@ -416,7 +420,9 @@ export default function WebinarPage() {
           <div className="agenda-split-wrap">
             <div className="agenda-left">
               <span className="section-kicker">1-HOUR INTENSIVE BLUEPRINT</span>
-              <h2 className="section-title-large">What We Will Cover in 60 Minutes</h2>
+              <h2 className="section-title-large">
+                What We Will Cover in <span className="text-highlight-green">60 Minutes</span>
+              </h2>
               <p className="agenda-intro-p">
                 Every minute of this workshop is structured to provide high-impact, actionable insights directly applicable to your upcoming campus drives and off-campus applications.
               </p>
@@ -465,7 +471,9 @@ export default function WebinarPage() {
                 />
               </div>
               <span className="section-kicker">OFFICIAL WORKSHOP POSTER &amp; REGISTRATION</span>
-              <h2 className="section-title-large">Career Readiness Workshop</h2>
+              <h2 className="section-title-large">
+                Career Readiness <span className="text-highlight-green">Workshop</span>
+              </h2>
               <p className="section-lead-text">
                 For Final-Year Students, Freshers &amp; Job Seekers • Global Certification Pathways through IBM, Oracle, Google &amp; NVIDIA.
               </p>

@@ -1,7 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { approvedData } from "../data/approvedData";
-import VisualIcon from "./common/VisualIcon";
 import "./About.css";
 
 export default function About({ onNavigate }) {
@@ -64,14 +63,10 @@ export default function About({ onNavigate }) {
 
         {/* 8-Card Grid */}
         <div className="about-cards-grid">
-          {aboutCards.map((card, idx) => (
+          {aboutCards.map((card) => (
             <div key={card.id} className="about-grid-card">
               <div className="about-card-icon-wrap" aria-hidden="true">
-                <VisualIcon
-                  name={card.id}
-                  size={20}
-                  variant={idx % 2 === 0 ? "navy" : "green"}
-                />
+                <span className="about-card-icon-emoji">{card.icon}</span>
               </div>
               <h3 className="about-card-title">{card.title}</h3>
               <p className="about-card-desc">{card.description}</p>

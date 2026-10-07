@@ -93,34 +93,37 @@
 
 .hero-stat-card {
   background-color: #ffffff;
-  border: 1px solid #e2e8f0;
+  border: 1.5px solid #e2e8f0;
   border-radius: 12px;
-  padding: 16px 18px;
+  padding: 16px 20px;
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  gap: 4px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .hero-stat-card:hover {
   transform: translateY(-2px);
   border-color: #cbd5e1;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
 }
 
 .hero-stat-card.stat-highlight-green {
   background-color: #fbfdf9;
-  border-color: #d2ecc0;
+  border-color: #bbf7d0;
 }
 
 .hero-stat-card.stat-highlight-green:hover {
-  border-color: #76b82a;
+  border-color: #16a34a;
 }
 
 .hero-stat-number {
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 800;
-  line-height: 1;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin-bottom: 3px;
 }
 
 .hero-stat-number.stat-navy {
@@ -128,15 +131,17 @@
 }
 
 .hero-stat-number.stat-green {
-  color: #76b82a;
+  color: #15803d;
 }
 
 .hero-stat-label {
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  color: #64748b;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #0f172a;
   text-transform: uppercase;
+  line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
 }
 
 /* --------------------------------------------------------------------------
@@ -1513,13 +1518,15 @@
     gap: 6px;
   }
   .hero-stat-card {
-    padding: 10px 12px;
+    padding: 12px 14px;
   }
   .hero-stat-number {
-    font-size: 20px;
+    font-size: 24px;
   }
   .hero-stat-label {
-    font-size: 10px;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #0f172a;
   }
   .hackathon-card-header {
     padding: 14px 12px;
