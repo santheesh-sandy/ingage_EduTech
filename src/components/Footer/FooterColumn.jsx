@@ -2,26 +2,18 @@ import React from "react";
 import FooterLinks from "./FooterLinks";
 import FooterSocials from "./FooterSocials";
 
-export default function FooterColumn({ column, isOpen, onToggle, onNavigate }) {
+export default function FooterColumn({ column, onNavigate }) {
   const { title, links, contactDetails, socials } = column;
 
   return (
-    <div className={`footer-column-item ${isOpen ? "is-accordion-open" : ""}`}>
-      {/* Column Heading / Accordion Trigger for Mobile */}
-      <button
-        type="button"
-        className="footer-column-heading-btn"
-        onClick={onToggle}
-        aria-expanded={isOpen}
-      >
+    <div className="footer-column-item">
+      {/* Column Heading */}
+      <div className="footer-column-heading-wrap">
         <h3 className="footer-column-title">{title}</h3>
-        <span className="footer-accordion-indicator" aria-hidden="true">
-          {isOpen ? "−" : "+"}
-        </span>
-      </button>
+      </div>
 
-      {/* Column Content Body (Static on desktop, collapsible on mobile) */}
-      <div className={`footer-column-body ${isOpen ? "body-expanded" : ""}`}>
+      {/* Column Content Body */}
+      <div className="footer-column-body">
         <div className="footer-column-body-inner">
           {/* Main Link List */}
           <FooterLinks links={links} onNavigate={onNavigate} />

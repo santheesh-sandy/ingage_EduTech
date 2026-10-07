@@ -8,16 +8,6 @@ import "./Footer.css";
 export default function Footer({ onNavigate }) {
   const { brand, columns, bottomUtility } = footerData;
 
-  // On mobile accordion: manage open/closed states for columns
-  const [openAccordions, setOpenAccordions] = useState({});
-
-  const toggleAccordion = (colId) => {
-    setOpenAccordions((prev) => ({
-      ...prev,
-      [colId]: !prev[colId],
-    }));
-  };
-
   return (
     <footer className="footer-corporate-root" id="footer">
       {/* Background Watermark Typographic Mark */}
@@ -51,12 +41,10 @@ export default function Footer({ onNavigate }) {
 
         {/* 4-Column Information Architecture Grid */}
         <div className="footer-columns-grid">
-          {columns.map((column, idx) => (
+          {columns.map((column) => (
             <FooterColumn
               key={column.id}
               column={column}
-              isOpen={!!openAccordions[column.id]}
-              onToggle={() => toggleAccordion(column.id)}
               onNavigate={onNavigate}
             />
           ))}
