@@ -13,7 +13,7 @@ import Footer from "./components/Footer/Footer";
 import ScrollToTop from "./components/ScrollToTop";
 import ErrorBoundary from "./components/common/ErrorBoundary";
 import { normalizePath, scrollToId } from "./utils/navigation";
-import { PROGRAMS_PATH } from "./config/site";
+import { PROGRAMS_PATH, PORTAL_LOGIN_URL } from "./config/site";
 import { getCourseBySlug } from "./data/coursesData";
 import { getProjectBasedCourseBySlug } from "./data/projectBasedCourses";
 import { SearchProvider } from "./context/SearchContext";
@@ -55,6 +55,7 @@ const NotFound = lazy(pageImports.notFound);
 // Path aliases -> route key
 const ROUTE_KEYS = {
   "/": "home",
+  "/login": "login",
   "/center-of-excellence": "coe",
   "/careers": "careers",
   "/internships": "internships",
@@ -94,6 +95,7 @@ const NOINDEX_ROUTES = new Set(["paymentSuccess", "paymentFailed", "notFound"]);
 
 const PAGE_TITLES = {
   home: "InGage EduTech – Build Skills. Get Certified. Get Hired.",
+  login: "Login",
   coe: "Centre of Excellence Labs",
   careers: "Careers",
   internships: "Internships",
@@ -134,6 +136,15 @@ function App() {
 
   const handleNavigate = useCallback((path) => {
     if (typeof window === "undefined") return;
+    if (
+      path === PORTAL_LOGIN_URL ||
+      path === "/login" ||
+      path.startsWith("http://") ||
+      path.startsWith("https://")
+    ) {
+      window.location.assign(path === "/login" ? PORTAL_LOGIN_URL : path);
+      return;
+    }
     if (path.startsWith(PROGRAMS_PATH.replace(/\/$/, ""))) {
       window.location.assign(path);
       return;
@@ -197,6 +208,12 @@ function App() {
     }
   }, [routeKey, isCourseDetailPage, courseSlug]);
 
+  useEffect(() => {
+    if (routeKey === "login") {
+      window.location.assign(PORTAL_LOGIN_URL);
+    }
+  }, [routeKey]);
+
   // Warm up the other page chunks once the browser is idle (skipped on data-saver / slow networks)
   useEffect(() => {
     const conn = navigator.connection;
@@ -243,6 +260,11 @@ function App() {
     }
 
     switch (routeKey) {
+      case "login":
+        if (typeof window !== "undefined") {
+          window.location.assign(PORTAL_LOGIN_URL);
+        }
+        return <PageLoader />;
       case "apply":
         return <Apply onNavigate={handleNavigate} />;
       case "about":

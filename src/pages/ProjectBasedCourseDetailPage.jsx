@@ -26,6 +26,7 @@ import {
 import CourseHeroLanding from "../components/CourseHeroLanding";
 import CourseDetailFlow from "../components/CourseDetailFlow/CourseDetailFlow";
 import PricingCard from "../components/PricingCard";
+import { PORTAL_LOGIN_URL } from "../config/site";
 import CourseInquiryModal from "../components/Courses/CourseInquiryModal";
 import "./CourseDetailPage.css";
 import "./ProjectBasedCourseDetailPage.css";
@@ -97,6 +98,14 @@ export default function ProjectBasedCourseDetailPage({ slug, onNavigate }) {
       onNavigate("/apply");
     } else {
       window.location.pathname = "/apply";
+    }
+  };
+
+  const handleLoginRedirect = () => {
+    if (onNavigate) {
+      onNavigate(PORTAL_LOGIN_URL);
+    } else {
+      window.location.assign(PORTAL_LOGIN_URL);
     }
   };
 
@@ -302,7 +311,7 @@ export default function ProjectBasedCourseDetailPage({ slug, onNavigate }) {
           ===================================================================== */}
       <CourseHeroLanding
         courseData={heroData}
-        onSignUp={handleEnrollNow}
+        onSignUp={handleLoginRedirect}
         onPreviewCurriculum={handleScrollToCurriculum}
       />
 
@@ -435,7 +444,7 @@ export default function ProjectBasedCourseDetailPage({ slug, onNavigate }) {
                 setCouponCode={setCouponCode}
                 handleApplyCoupon={handleApplyCoupon}
                 couponMessage={couponMessage}
-                onEnrollNow={handleEnrollNow}
+                onEnrollNow={handleLoginRedirect}
                 courseSlug={course.slug || slug}
               />
             </aside>

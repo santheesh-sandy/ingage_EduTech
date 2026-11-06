@@ -9,6 +9,7 @@ import {
   Flame,
 } from "lucide-react";
 import "./PricingCard.css";
+import { PORTAL_LOGIN_URL } from "../config/site";
 
 import { getCourseBySlug } from "../data/coursesData";
 
@@ -231,11 +232,19 @@ export default function PricingCard({
   setCouponCode = () => {},
   handleApplyCoupon = (e) => e?.preventDefault?.(),
   couponMessage = { text: "", isError: false },
-  onEnrollNow = () => {},
+  onEnrollNow,
   courseSlug = "google-cloud-computing-foundation",
 }) {
   const [showCouponInput, setShowCouponInput] = useState(false);
   const config = resolveCourseConfig(courseSlug);
+
+  const handleEnrollClick = () => {
+    if (onEnrollNow) {
+      onEnrollNow();
+    } else {
+      window.location.assign(PORTAL_LOGIN_URL);
+    }
+  };
 
   return (
     <div className="gc-enrollment-card-container">
@@ -407,7 +416,7 @@ export default function PricingCard({
           <button
             type="button"
             className="gc-cta-button"
-            onClick={onEnrollNow}
+            onClick={handleEnrollClick}
             id="gc-enrollment-cta-btn"
           >
             {/* Continuous Shimmer Light Beam */}

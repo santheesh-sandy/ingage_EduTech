@@ -23,6 +23,7 @@ import { getCourseDetailsData } from "../data/courseDetails";
 import PricingCard from "../components/PricingCard";
 import CourseHeroLanding from "../components/CourseHeroLanding";
 import CourseDetailFlow from "../components/CourseDetailFlow/CourseDetailFlow";
+import { PORTAL_LOGIN_URL } from "../config/site";
 import { JOB_ROLE_HERO_DATA, JOB_ROLE_PROGRAM_PATHS, ALL_JOB_ROLE_TRACKS } from "./courseDetailTracks";
 import "./CourseDetailPage.css";
 
@@ -1008,6 +1009,14 @@ export default function CourseDetailPage({ slug, onNavigate }) {
     navigateTo("/apply");
   };
 
+  const handleLoginRedirect = () => {
+    if (onNavigate) {
+      onNavigate(PORTAL_LOGIN_URL);
+    } else {
+      window.location.assign(PORTAL_LOGIN_URL);
+    }
+  };
+
   const handleExploreProgram = (prog) => {
     setActiveProgramView(prog.id);
     const el = document.getElementById("curriculum-section");
@@ -1069,7 +1078,7 @@ export default function CourseDetailPage({ slug, onNavigate }) {
       {/* 2. Full-Width Course Landing Hero Section (Two-Column Desktop: Left Info + Right Image with Stats) */}
       <CourseHeroLanding
         courseData={heroData}
-        onSignUp={handleEnrollNow}
+        onSignUp={handleLoginRedirect}
         onPreviewCurriculum={() => {
           const el = document.getElementById("curriculum-section");
           if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1382,7 +1391,7 @@ export default function CourseDetailPage({ slug, onNavigate }) {
                 setCouponCode={setCouponCode}
                 handleApplyCoupon={handleApplyCoupon}
                 couponMessage={couponMessage}
-                onEnrollNow={handleEnrollNow}
+                onEnrollNow={handleLoginRedirect}
                 courseSlug={slug || matchedCourse?.id || currentProgram?.slug}
               />
             </aside>
