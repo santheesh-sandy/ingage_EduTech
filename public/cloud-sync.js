@@ -152,17 +152,29 @@
       }).catch(function () { C.staffing = 0; w.authBusy(btn, 0); w.err('Could not reach the sign-in service. Check your internet connection.'); });
     });
   }
+  // Admin usernames from CFG.admins (no "@", e.g. InGage) are checked in the page, not in Supabase: they open the
+  // Admin dashboard with this browser's data, but cannot write to the server (no staff session).
+  function localAdmin(v, p) {
+    v = String(v || '').trim().toLowerCase();
+    if (v.indexOf('@') >= 0 || !w.isAdm || !w.isAdm(v, p)) return false;
+    w.EM = v; w.go({ email: v, name: 'Admin', role: 'a' });
+    return true;
+  }
   if (w.adminAuth) {
     var _adminAuth = w.adminAuth;
     w.adminAuth = function () {
       if (!on()) return _adminAuth.apply(this, arguments);
-      staffSignIn(w.$('adm_e').value, w.$('adm_p').value, 'admbtn');
+      var v = w.$('adm_e').value, p = w.$('adm_p').value;
+      if (localAdmin(v, p)) return;
+      if (String(v).indexOf('@') < 0) { w.err('Incorrect admin username or password.'); return; }
+      staffSignIn(v, p, 'admbtn');
     };
   }
   if (w.login) {
     var _login = w.login;
     w.login = function () {
       if (w.R != 'a' || !on()) return _login.apply(this, arguments);
+      if (localAdmin(w.$('le').value, w.$('lp').value)) return;
       staffSignIn(w.$('le').value, w.$('lp').value, 'lbtn');
     };
   }
