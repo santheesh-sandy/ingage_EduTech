@@ -15,13 +15,15 @@ function settings(ext) {
 const OFF = { google: false, azure: false, apple: false, linkedin_oidc: false, email: true };
 const vis = (s, sel) => [...s.w.document.querySelectorAll(sel)].map((e) => e.style.display != 'none');
 
-test('with every social provider off (the live project today), the buttons and the "or" line are hidden', async () => {
+test('with every social provider off (the live project today), Google stays visible and the others are hidden', async () => {
   const s = await loadSite({ supabase: SB, net: settings(OFF) });
   await sleep(50); s.w.showLogin(); await sleep(30);
   assert.deepEqual(s.w.cloudProviders(), OFF);
-  assert.ok(vis(s, '.au-soc .sb').every((v) => !v), 'all provider buttons hidden');
-  assert.ok(vis(s, '.au-soc').every((v) => !v), 'button rows hidden');
-  assert.ok([...s.w.document.querySelectorAll('.au-soc + .or')].every((e) => e.style.display == 'none'), '"or log in with email" hidden');
+  const shown = [...s.w.document.querySelectorAll('.au-soc .sb')].filter((b) => b.style.display != 'none').map((b) => b.getAttribute('onclick'));
+  assert.equal(shown.length, 2, 'one Google button in log in and one in sign up');
+  assert.ok(shown.every((x) => /Google/.test(x)), 'only Google shown: ' + shown);
+  assert.ok(vis(s, '.au-soc').every((v) => v), 'button rows shown');
+  assert.ok([...s.w.document.querySelectorAll('.au-soc + .or')].every((e) => e.style.display != 'none'), '"or log in with email" shown');
   assert.deepEqual(s.errors, []);
 });
 
@@ -31,7 +33,7 @@ test('a click on a switched-off provider shows a clear message instead of going 
   let went = false; s.w.sbGet = () => { went = true; };
   s.w.social('Google');
   assert.equal(went, false, 'no redirect to Supabase');
-  assert.match(s.w.$('er').textContent, /Google sign-in is not available yet.*email/);
+  assert.match(s.w.$('er').textContent, /Google sign-in is being set up.*email/);
 });
 
 test('when Google is switched on, only the Google button shows and it starts the Supabase sign-in', async () => {

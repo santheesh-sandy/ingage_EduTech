@@ -132,7 +132,8 @@
   /* ---------- social sign-in: show only the providers switched on in Supabase ---------- */
   // A provider that is off in Supabase (Authentication → Sign In / Providers) sends the learner to a raw
   // {"error_code":"validation_failed","msg":"Unsupported provider: provider is not enabled"} page. The public
-  // auth settings say which are on, so their buttons are hidden until the provider is switched on.
+  // auth settings say which are on, so their buttons are hidden until the provider is switched on (except Google,
+  // which is always shown). A click on a provider that is off shows a short message instead of that page.
   var PMAP = { Google: 'google', Microsoft: 'azure', Apple: 'apple', LinkedIn: 'linkedin_oidc' };
   C.prov = null; // { google: true|false, ... } once loaded
   function provOff(n) { return !!(C.prov && PMAP[n] && C.prov[PMAP[n]] !== true); }
@@ -141,7 +142,8 @@
     document.querySelectorAll('.au-soc').forEach(function (box) {
       var shown = 0;
       box.querySelectorAll('.sb').forEach(function (b) {
-        var m = /social\('(\w+)'\)/.exec(b.getAttribute('onclick') || ''), off = !!(m && provOff(m[1]));
+        // "Continue with Google" always stays visible (site owner's choice); a click while it is off shows a message
+        var m = /social\('(\w+)'\)/.exec(b.getAttribute('onclick') || ''), off = !!(m && m[1] != 'Google' && provOff(m[1]));
         b.style.display = off ? 'none' : '';
         if (!off) shown++;
       });
@@ -162,7 +164,7 @@
   if (w.social) {
     var _social = w.social;
     w.social = function (n) {
-      if (on() && provOff(n)) { w.err(n + ' sign-in is not available yet. Please log in or sign up with your email.'); return; }
+      if (on() && provOff(n)) { w.err(n + ' sign-in is being set up and will be available soon. For now, please log in or sign up with your email.'); return; }
       return _social.apply(this, arguments);
     };
   }
