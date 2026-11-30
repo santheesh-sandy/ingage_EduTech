@@ -109,7 +109,8 @@ Course card details (careers, pay, industries) are in `index.html` (`C`, `AIDEF`
 **Replacing slide decks:** upload the new file over the old one on S3 (same folder and name), then change `DECK_V` in
 `public/index.html` (for example to today's date) and redeploy. Every slide link gets `?v=<DECK_V>`, so the Office viewer
 and browsers load the new file instead of a cached copy. Partner-logo-free decks (Nov 2026) are kept locally in
-`cleaned-decks/` (git-ignored): `upload-to-s3/` mirrors the bucket, `originals-backup/` holds the files as they were.
+`cleaned-decks/`, kept outside the project folder (next to it) so the project stays small to zip and upload:
+`upload-to-s3/` mirrors the bucket, `originals-backup/` holds the files as they were.
 
 `public/drive-media.js` loads every lesson of *IT Network System Administrator* from the S3 bucket `ingage-lms` (ap-south-1),
 folder `IT Network System Administrator/`:

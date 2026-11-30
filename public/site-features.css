@@ -351,3 +351,16 @@ body.ai-open .ai-fab:after{color:#fff}
 .cx-sync{padding:10px 14px;border-radius:12px;margin:0 0 14px;font-size:14px;line-height:1.5}
 .cx-sync.ok{background:rgba(141,198,63,.14);border:1px solid rgba(141,198,63,.45)}
 .cx-sync.warn{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.45)}
+
+/* Header: when a learner is signed in the menu has 8 links (My Learning, Career). On mid-size screens (tablets,
+   small laptops) they did not fit and squeezed the "Log out" button until its text was cut off. The logo and the
+   button keep their size; the links get tighter and, if still too wide, scroll sideways like on phones. */
+.nav .logo,#hb{flex-shrink:0}
+@media(min-width:821px) and (max-width:1199px){
+  .nav{gap:12px}
+  .nav nav{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+  .nav nav::-webkit-scrollbar{display:none}
+  .nav nav>a:first-child{margin-left:auto}
+  .nav nav a{padding:8px 10px;font-size:13.5px}
+  .nav nav a:after{left:10px;right:10px}
+}
