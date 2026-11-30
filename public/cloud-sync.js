@@ -129,6 +129,46 @@
     };
   }
 
+  /* ---------- social sign-in: show only the providers switched on in Supabase ---------- */
+  // A provider that is off in Supabase (Authentication → Sign In / Providers) sends the learner to a raw
+  // {"error_code":"validation_failed","msg":"Unsupported provider: provider is not enabled"} page. The public
+  // auth settings say which are on, so their buttons are hidden until the provider is switched on.
+  var PMAP = { Google: 'google', Microsoft: 'azure', Apple: 'apple', LinkedIn: 'linkedin_oidc' };
+  C.prov = null; // { google: true|false, ... } once loaded
+  function provOff(n) { return !!(C.prov && PMAP[n] && C.prov[PMAP[n]] !== true); }
+  function applyProv() {
+    if (!C.prov) return;
+    document.querySelectorAll('.au-soc').forEach(function (box) {
+      var shown = 0;
+      box.querySelectorAll('.sb').forEach(function (b) {
+        var m = /social\('(\w+)'\)/.exec(b.getAttribute('onclick') || ''), off = !!(m && provOff(m[1]));
+        b.style.display = off ? 'none' : '';
+        if (!off) shown++;
+      });
+      box.style.display = shown ? '' : 'none';
+      var or = box.nextElementSibling;
+      if (or && /\bor\b/.test(or.className)) or.style.display = shown ? '' : 'none';
+    });
+  }
+  w.cloudProviders = function () { return C.prov; };
+  function loadProv() {
+    var sb = w.CFG && w.CFG.supabase;
+    if (!on() || !sb || !w.fetch) return;
+    w.fetch(sb.url.replace(/\/$/, '') + '/auth/v1/settings', { headers: { apikey: sb.key } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (s) { if (s && s.external) { C.prov = s.external; applyProv(); } })
+      .catch(function () { /* unknown: leave the buttons as they are */ });
+  }
+  if (w.social) {
+    var _social = w.social;
+    w.social = function (n) {
+      if (on() && provOff(n)) { w.err(n + ' sign-in is not available yet. Please log in or sign up with your email.'); return; }
+      return _social.apply(this, arguments);
+    };
+  }
+  if (w.showLogin) { var _showLogin = w.showLogin; w.showLogin = function () { var r = _showLogin.apply(this, arguments); applyProv(); return r; }; }
+  loadProv();
+
   /* ---------- staff (mentor / admin) ---------- */
   // With Supabase on, staff sign in with their own account, which must have a row in public.staff.
   function staffSignIn(v, p, btn) {
