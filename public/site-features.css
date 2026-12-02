@@ -364,3 +364,8 @@ body.ai-open .ai-fab:after{color:#fff}
   .nav nav a{padding:8px 10px;font-size:13.5px}
   .nav nav a:after{left:10px;right:10px}
 }
+/* The "Career Hub" link (portal.ingageedutech.com) made the logged-in menu ~75px too wide at 1024px; tighten a bit more there. */
+@media(min-width:821px) and (max-width:1099px){
+  .nav nav a{padding:8px 6px;font-size:13px}
+  .nav nav a:after{left:6px;right:6px}
+}

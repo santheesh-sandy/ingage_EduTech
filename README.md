@@ -36,6 +36,14 @@ tests/                  85 automated tests (node:test + jsdom)
 | 7 | **Progress tracking** | My Learning, course page, chatbot | Completion %, ring + bar with 30/50/60/80/100% markers, badges, and an automatic congratulation pop‑up when a milestone is reached (once each; waits if another pop‑up is open). |
 | 8 | **Internship recommendations** | My Learning, Internships page, chatbot | Networking: each completed module unlocks its job‑board roles. Other courses: internship tracks unlock at 30%, 60%, 100%. Shows the next unlock. |
 | 9 | **AI chatbot** | every page (floating) | Course modules, learning doubts, internships; "What is my progress?" and "Which internships am I eligible for?" are answered from the learner's data; the live AI also receives progress + recommendations. |
+| 10 | **Career Hub link** | top menu, footer, chatbot | "Career Hub ↗" opens https://portal.ingageedutech.com/ in a new tab (for everyone, signed in or not). |
+| 11 | **Scan QR & pay** | checkout, Admin → QR payments | Learner scans a UPI QR (exact amount filled in), pays in any UPI app and submits the 12‑digit UTR. The course stays locked ("Payment under verification") until an admin approves it; then it opens with a "UPI (QR)" invoice. Rejected learners are told and can pay again. Code: `public/qr-pay.js`. |
+
+**Scan QR & pay setup:**
+1. Put your UPI ID (VPA) in `public/index.html` → `CFG.upi.id`, e.g. `upi:{id:'ingage@okicici',name:'ingage EduTech'}`. While it is empty, the "Scan QR" tab says "QR payment is being set up" and UPI stays the default method.
+2. With Supabase on, run `supabase/migrations/20261202090000_qr_payments.sql` once (Supabase → SQL Editor → paste → Run). It creates `payment_requests`: learners can add only their own pending request, staff approve or reject, and a UTR can be used only once.
+3. Approve payments while signed in with a **staff** account (row in `public.staff`). The local `InGage` admin login sees only payments made in that browser.
+4. Always match the UTR **and** the amount with your bank / UPI app before you approve.
 
 **Edit the content** in:
 - `public/site-features.js` → `COURSE_INFO` (technologies, industry relevance, applications per course), `PLACEMENT` (placement section), `INTERN` (Internships page)
