@@ -11,7 +11,9 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('course-media', 'course-media', false, 52428800, array[
   'video/mp4', 'video/webm', 'video/quicktime', 'video/ogg',
   'application/pdf', 'application/vnd.ms-powerpoint',
-  'application/vnd.openxmlformats-officedocument.presentationml.presentation'])
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'])
 on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "course media staff insert" on storage.objects;

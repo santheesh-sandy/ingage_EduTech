@@ -5,11 +5,14 @@
  *   earlier that exist only in this browser are uploaded the next time a staff member opens the Admin dashboard.
  * - Without Supabase (demo mode) Admin changes stay in this browser only, as before, and the course list says so.
  * Courses written in the code (the *-course.js files) still come first; an online copy only adds to or overrides them.
+ * Job & internship listings (Admin → Jobs & internships, or a course's editor) are shared the same way, in row 999999.
+ * Learners who keep the site open get changes too: the list is checked again when they come back to the tab (at most
+ * once a minute) and every 5 minutes.
  * Loaded after cloud-sync.js.
  */
 (function (w) {
   'use strict';
-  var CACHE = 'sf_cx_srv', SYNCED = 'sf_cx_synced';
+  var CACHE = 'sf_cx_srv', SYNCED = 'sf_cx_synced', JOBID = 999999, JSYNC = 'sf_jobs_synced';
   var S = { rows: [], loaded: false, pushing: false, lastError: '' };
   w.COURSE_SYNC = S;
   function on() { return !!(w.sbOn && w.sbOn()); }
@@ -17,6 +20,17 @@
   function writeJ(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function sig(o) { var s = JSON.stringify(o), h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return s.length + ':' + h; }
   function localList() { var x = readJ('sf_cx', null); return (x && x.list) || []; }
+  // job listings changed in this browser (Admin) and their upload state
+  function localJobs() { var j = readJ('sf_jobs', null), r = readJ('sf_jr', null); return j || r ? { kind: 'jobs', jobs: j || w.JOBS, jr: r || w.JR || {} } : null; }
+  function jobsPending() { var o = localJobs(); return !!(o && readJ(JSYNC, '') !== sig(o)); }
+  function setJobs(d) {
+    if (!d || !Array.isArray(d.jobs)) return false;
+    var same = JSON.stringify(d.jobs) == JSON.stringify(w.JOBS) && JSON.stringify(d.jr || {}) == JSON.stringify(w.JR || {});
+    if (same) return false;
+    if (Array.isArray(w.JOBS)) { w.JOBS.length = 0; d.jobs.forEach(function (x) { w.JOBS.push(x); }); } else w.JOBS = d.jobs.slice();
+    if (d.jr && typeof d.jr == 'object') { var R = w.JR || (w.JR = {}); Object.keys(R).forEach(function (k) { delete R[k]; }); Object.keys(d.jr).forEach(function (k) { R[k] = d.jr[k]; }); }
+    return true;
+  }
   function isStaff() { return !!(w.CLOUD && w.CLOUD.uid && w.CLOUD.staff); }
   // a course this browser changed but has not uploaded yet: keep the local version on screen
   function pendingIds() {
@@ -31,6 +45,7 @@
     if (!C) return false;
     rows.forEach(function (r) {
       var id = +r.id; if (!id || pend[id]) return;
+      if (id == JOBID) { if (!r.deleted && !jobsPending() && setJobs(r.data)) changed = true; return; }
       var c = w.cf(id);
       if (r.deleted) { if (c && c.cx) { C.splice(C.indexOf(c), 1); changed = true; } return; } // built-in courses are never removed
       var o = Object.assign({}, r.data || {}); o.i = id;
@@ -41,7 +56,8 @@
   }
   function refresh() {
     try { if (w.rebuildD) w.rebuildD(); if (w.render) w.render(); if (w.track) w.track(0); } catch (e) {}
-    try { if (location.hash == '#learn' && w.renderLearn && w.US) w.renderLearn(); } catch (e) {}
+    // a learner in the middle of a test keeps their ticked answers: the page updates on their next step instead
+    try { if (location.hash == '#learn' && w.renderLearn && w.US && !w.document.querySelector('#lw input[type=radio]:checked')) w.renderLearn(); } catch (e) {}
   }
   function load() {
     if (!on() || !w.CFG || !w.fetch) return;
@@ -50,8 +66,9 @@
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (rows) {
         if (!Array.isArray(rows)) return;
-        S.rows = rows; S.loaded = true; writeJ(CACHE, rows);
-        if (apply(rows)) refresh();
+        var g = sig(rows), same = g === S.sig;
+        S.rows = rows; S.loaded = true; S.sig = g; S.at = Date.now(); writeJ(CACHE, rows);
+        if (!same && apply(rows)) refresh();
       })
       .catch(function (e) { S.lastError = String(e && e.message || e); }); // offline / table missing: the cached copy (if any) stays
   }
@@ -60,6 +77,13 @@
   if (on() && Array.isArray(cached) && cached.length && apply(cached)) refresh();
   load();
   w.courseSyncLoad = load;
+  // learners with the site open: check again when they come back to the tab, and every 5 minutes
+  function again() { if (!S.at || Date.now() - S.at > 60000) { S.at = Date.now(); load(); } }
+  try {
+    w.document.addEventListener('visibilitychange', function () { if (!w.document.hidden) again(); });
+    w.addEventListener('focus', again);
+    if (on()) setInterval(function () { if (!w.document.hidden) load(); }, 300000);
+  } catch (e) {}
 
   /* ---------- write: staff only ---------- */
   function toast(icon, title) { try { w.sw({ toast: true, position: 'top-end', icon: icon, title: title, timer: 2600, showConfirmButton: false }); } catch (e) {} }
@@ -72,20 +96,22 @@
       if (done[o.i] !== now[o.i]) up.push({ id: +o.i, data: o, deleted: false, updated_at: t });
     });
     Object.keys(done).forEach(function (id) { if (!now[id]) up.push({ id: +id, data: {}, deleted: true, updated_at: t }); });
+    var lj = localJobs(), js = lj && sig(lj);
+    if (lj && readJ(JSYNC, '') !== js) up.push({ id: JOBID, data: lj, deleted: false, updated_at: t });
     if (!up.length) return;
     S.pushing = true;
     w.sbGet(function (c) {
       c.from('site_courses').upsert(up).then(function (r) {
         S.pushing = false;
         if (r && r.error) { S.lastError = r.error.message; toast('error', 'Not saved online: ' + r.error.message); return; }
-        writeJ(SYNCED, now); S.lastError = '';
+        writeJ(SYNCED, now); if (js) writeJ(JSYNC, js); S.lastError = '';
         if (!quiet) toast('success', 'Saved online – every learner now sees this');
         if (w.AT == 'crs' && w.adRender && !w.CE) w.adRender();
       }, function (e) { S.pushing = false; S.lastError = String(e && e.message || e); toast('error', 'Not saved online – check your connection'); });
     });
   }
   w.courseSyncPush = push;
-  ['cxSave', 'cxStatus', 'cxDel'].forEach(function (n) {
+  ['cxSave', 'cxStatus', 'cxDel', 'adJobSave', 'adJobHide', 'adJobReset'].forEach(function (n) {
     var f = w[n]; if (typeof f != 'function') return;
     w[n] = function () { var r = f.apply(this, arguments); setTimeout(function () { push(false); }, n == 'cxDel' ? 600 : 50); return r; };
   });

@@ -201,7 +201,25 @@
     v = String(v || '').trim().toLowerCase();
     if (v.indexOf('@') >= 0 || !w.isAdm || !w.isAdm(v, p)) return false;
     w.EM = v; w.go({ email: v, name: 'Admin', role: 'a' });
+    staffBehind(v, p);
     return true;
+  }
+  // CFG.admins entry with an "email" (a Supabase account in public.staff, same password): sign that account in behind the
+  // scenes, so Admin changes (courses, jobs) are saved online for every learner. If it fails, the admin stays signed in locally.
+  function staffBehind(v, p) {
+    var a = ((w.CFG && w.CFG.admins) || []).filter(function (x) { return String(x.user).toLowerCase() == v; })[0], em = a && String(a.email || '').trim().toLowerCase();
+    if (!on() || !em) return;
+    C.staffing = 1;
+    cli(function (c) {
+      c.auth.signInWithPassword({ email: em, password: p }).then(function (r) {
+        if (r.error) { C.staffing = 0; return; }
+        c.rpc('is_staff').then(function (s) {
+          C.staffing = 0;
+          if (s.data === true) { C.staff = true; C.uid = r.data.user.id; C.adT = 0; if (w.adRender && w.US && w.US.role == 'a') w.adRender(); }
+          else c.auth.signOut();
+        });
+      }).catch(function () { C.staffing = 0; });
+    });
   }
   if (w.adminAuth) {
     var _adminAuth = w.adminAuth;
