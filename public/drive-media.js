@@ -102,7 +102,7 @@
     var lw = w.$('lw');
     if (!lw) return;
     lw.querySelectorAll('.pv iframe').forEach(function (f) {
-      var k = DM.deckOf(f.getAttribute('src'));
+      var k = DM.deckOf(f.getAttribute('data-src') || f.getAttribute('src')); // data-src: the base page no longer loads the local PDF first
       if (!k) return;
       // the deck (PPTX on S3) in the same view-only slide viewer as every other course: Office Online in a sandbox,
       // so there is no save/download (a PDF in the browser's PDF viewer can always be saved with Ctrl+S)

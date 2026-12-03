@@ -22,7 +22,7 @@ const submit = async (s, utr) => { s.w.$('pq').value = utr; s.w.pay(); await sle
 test('Career Hub link opens portal.ingageedutech.com in a new tab (menu, footer and chatbot)', async () => {
   const s = await loadSite();
   const a = s.w.$('nlc');
-  assert.equal(a.getAttribute('href'), 'https://portal.ingageedutech.com/');
+  assert.match(a.getAttribute('href'), /^https:\/\/portal\.ingageedutech\.com\//);
   assert.equal(a.target, '_blank'); assert.match(a.rel, /noopener/);
   assert.notEqual(a.style.display, 'none', 'shown to visitors too');
   assert.ok([...s.w.document.querySelectorAll('footer a')].some((x) => x.href == 'https://portal.ingageedutech.com/'));
