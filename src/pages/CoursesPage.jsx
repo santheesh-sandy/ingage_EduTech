@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import CoursesHero from "../components/Courses/CoursesHero";
+import LearningPortal, { PORTAL_HASH } from "../components/Courses/LearningPortal";
 import CourseSearch from "../components/Courses/CourseSearch";
 import CourseFilters from "../components/Courses/CourseFilters";
 import CourseGrid from "../components/Courses/CourseGrid";
@@ -40,8 +40,9 @@ export default function CoursesPage({ onNavigate }) {
   // Site-search links (?search=… or #track-name) land on the course catalog
   useEffect(() => {
     const { hash, search } = window.location;
+    // portal pages (#learn, #course …) open inside the learning portal instead
     const hashTarget = hash ? document.getElementById(hash.slice(1)) : null;
-    if ((hash && !hashTarget) || new URLSearchParams(search).has("search")) {
+    if ((hash && !hashTarget && !PORTAL_HASH.test(hash)) || new URLSearchParams(search).has("search")) {
       requestAnimationFrame(() => scrollToSection("course-grid"));
     }
   }, []);
@@ -98,10 +99,9 @@ export default function CoursesPage({ onNavigate }) {
   return (
     <div className="courses-page-root">
       {/* 1. Spacious Editorial Hero */}
-      <CoursesHero
-        onExploreClick={() => scrollToSection("course-grid")}
-        onPartnersClick={() => scrollToSection("enterprise-partners")}
-      />
+      {/* Learning portal (skillingwithingage.com): landing, courses, course details, student login,
+          My Learning, Admin, internships & jobs and the AI chatbot */}
+      <LearningPortal />
 
       {/* 2. Course Search Interface */}
       <CourseSearch

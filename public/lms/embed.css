@@ -1,0 +1,22 @@
+/* Learning portal inside the Courses page (see embed.js). The site's own header and footer surround it. */
+
+/* Why Us, About, Contact and Career are not part of the Courses page */
+html.emb a[href="#home"],
+html.emb a[href="#about"],
+html.emb a[href="#contact"],
+html.emb a[href="#next"],
+html.emb #nl2,
+html.emb #nlc,
+html.emb section#home,
+html.emb section#about,
+html.emb section#contact,
+html.emb section#next {
+  display: none !important;
+}
+
+/* the website header above already carries the brand; the portal bar becomes the Courses page menu */
+html.emb header .logo { display: none !important; }
+html.emb header .nav { justify-content: space-between; }
+
+/* the website footer below replaces the portal footer */
+html.emb body > footer { display: none !important; }

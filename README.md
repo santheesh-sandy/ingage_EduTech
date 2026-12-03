@@ -212,6 +212,19 @@ These pages live at `/google-certified-career-programs/` and are plain HTML + va
 
 ---
 
+## 📚 Courses page learning portal (`/courses`)
+
+The top of the Courses page is the InGage learning portal, the same app as https://skillingwithingage.com: landing, courses, course details, student log in / sign up, My Learning, Admin, internships & jobs and the AI chatbot. It sits between this site's header and footer; the Google-certified catalog stays below it.
+
+- **Files:** `public/lms/index.html` (the portal, one self-contained file) plus this project's embed layer `public/lms/embed-early.js`, `embed.js`, `embed.css`; the React side is `src/components/Courses/LearningPortal.jsx`.
+- **Update the portal:** build the `ingage_EduTech` project (`npm run build` → `dist/index.html`), then here run `npm run sync-lms` (path: `LMS_SRC=…`, default `../../ingage_EduTech/dist/index.html`) and `npm run build`.
+- **Embed layer:** hides About, Contact, Why Us and Career; hides learners' email IDs, dates and timestamps (staff in Admin still see them) and shows the learner's name in the view-only watermark; keeps the portal's scrolling inside it; opens Google / social sign-in in the full window and returns to `/courses#learn`; keeps the address bar in step (`/courses#learn`, `/courses#course`).
+- **Admin → students:** the portal saves courses and job listings to Supabase (staff session), so changes reach every learner, on both sites.
+- **Supabase → Authentication → URL configuration:** add `https://ingageedutech.com/lms/index.html` and `https://www.ingageedutech.com/lms/index.html` to *Redirect URLs* for Google / social sign-in.
+- **Headers:** the portal needs same-site framing and inline scripts. Apache (`.htaccess`) and `vercel.json` (a `/lms/(.*)` rule) allow it. Netlify merges `public/_headers` rules, so its site-wide CSP would block the portal there.
+
+---
+
 ## ☁️ Deployment
 
 `npm run build` outputs a static site to `dist/`. Hashed JS and CSS go to `dist/static/` and can be cached forever.

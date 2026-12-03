@@ -10,7 +10,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "sync-lms": "node scripts/sync-lms.mjs"
   },
   "dependencies": {
     "i18next": "^26.4.2",
