@@ -55,6 +55,9 @@ export async function loadSite({ chatApi = 'https://mock.test/chat', ai, net, ur
   const w = dom.window;
   OPEN.add(w);
   await sleep(50);
+  // My Learning opens on the student dashboard (student-dash.js); tests that start there go into the course, as a
+  // learner does by clicking it under "My courses"
+  if (/#learn$/.test(url) && w.US && w.sdOpen && Object.keys(w.myE()).length) w.sdOpen(w.LC || +Object.keys(w.myE())[0]);
   return {
     w, dom, calls, errors,
     open() { w.cbT(); },

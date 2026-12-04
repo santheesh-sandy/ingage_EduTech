@@ -54,7 +54,7 @@ test('a chosen capstone limits My Learning to its modules, ending with the proje
     'Module 5: Battery management systems: fundamentals and hardware',
     'Module 6: BMS thermal management, balancing and communication',
     'Capstone project: BMS monitor: SOC, safety limits and balancing']);
-  s.w.LC = 8; s.w.location.hash = '#learn'; await sleep(80);
+  s.w.LC = 8; s.w.location.hash = '#learn'; await sleep(80); s.w.sdOpen(s.w.LC || +Object.keys(s.w.myE())[0]); await sleep(20); // opens the course from the student dashboard
   assert.match(s.w.$('lw').querySelector('.cap-head').textContent, /BMS monitor/);
   assert.deepEqual(s.errors, []);
 });

@@ -1,0 +1,561 @@
+/* ingage EduTech – Career Hub in the learning portal.
+ * Admin → "Career Hub" row: Registrations (queue + form), College registrations, Students, Users, Courses (InGage +
+ * Google programs), Batches and Career Readiness — the lists from portal.ingageedutech.com/admin, managed here.
+ * - Data: Supabase table public.hub_records (supabase/migrations/20261204090000_career_hub.sql) when a staff account
+ *   is signed in; otherwise (demo / local admin login, or the table is not created yet) this browser's storage.
+ * - Existing data: every list has "Import Excel / CSV" (use "Export to Excel" on the old portal) and "Export".
+ * - Public registration form: #register (link it from the website, e.g. /courses#register). New entries arrive in the
+ *   queue as Pending; "Verify payment" creates the student account (ING-000001 …).
+ * - Learners see active programs under Explore in their dashboard (student-dash.js) via w.hubPrograms().
+ */
+(function (w) {
+  'use strict';
+  var d = w.document, T = 'hub_records', LK = 'sf_hub';
+  var esc = function (v) { return w.esc ? w.esc(v) : String(v == null ? '' : v); };
+  var $ = function (i) { return d.getElementById(i); };
+
+  /* ---------- programs known from the Career Hub (edit them in Admin → Courses) ---------- */
+  var SEED = [
+    { title: 'Google Cloud Engineering Program', code: 'CLD-ENG-201', price: 999, category: 'Cloud Computing', desc: 'Designing, deploying, and operating cloud infrastructure.', image: '/assets/courses/gcp-gce.jpg', slug: 'google-cloud-engineering' },
+    { title: 'Google Data Analytics Program', code: 'DATA-AN-101', price: 0, category: 'Data & Analytics', desc: 'Turning data into decisions.', image: '/assets/courses/gcp-data.jpg', slug: 'google-data-analytics' },
+    { title: 'Google Generative AI Program', code: 'GEN-AI-101', price: 999, category: 'Artificial Intelligence', desc: 'Build and apply generative AI systems.', image: '/assets/courses/gcp-genai.jpg', slug: 'generative-ai' },
+    { title: 'Google Cloud Computing Foundations (GCCF) Program', code: '', price: '', category: 'Cloud Computing', desc: 'Cloud fundamentals on Google Cloud.', image: '/assets/courses/gcp-gccf.jpg', slug: 'google-cloud-computing-foundation' },
+    { title: 'Google Cyber Security Program', code: '', price: '', category: 'Cyber Security', desc: 'Protect systems, networks and data.', image: '/assets/courses/gcp-cyber.jpg', slug: 'google-cyber-security' }
+  ];
+
+  /* ---------- the lists ---------- */
+  var K = {
+    registration: { tab: 'hreg', label: '📝 Registrations', title: 'Registration queue', sub: 'Intake from the registration form and the WordPress landing pages',
+      st: [['pending', 'Pending'], ['verified', 'Verified'], ['invited', 'Invited'], ['password', 'Password created'], ['rejected', 'Rejected']],
+      f: [['name', 'Full name', 1], ['email', 'Email', 1, 'email'], ['phone', 'Phone', 1, 'tel'], ['course', 'Purchased course', 1, 'course'], ['comp', 'Complimentary course', 0, 'course'],
+        ['package', 'Package'], ['amount', 'Amount paid (₹)', 0, 'number'], ['txn', 'Transaction ID'], ['college', 'College'], ['city', 'City'], ['note', 'Notes', 0, 'area']] },
+    college: { tab: 'hcol', label: '🏫 College registrations', title: 'College Registrations', sub: 'InGage Career Launch Programme',
+      st: [['pending', 'New'], ['contacted', 'Contacted'], ['scheduled', 'Webinar scheduled'], ['done', 'Done']],
+      f: [['college', 'College', 1], ['location', 'Location'], ['rep', 'Representative', 1], ['designation', 'Designation'], ['email', 'Email', 1, 'email'], ['phone', 'Phone', 0, 'tel'],
+        ['departments', 'Departments'], ['year', 'Year'], ['students', 'Students', 0, 'number'], ['webinar', 'Webinar date', 0, 'date']] },
+    student: { tab: 'hstu', label: '👩‍🎓 Students', title: 'Students', sub: 'Every student account, from the queue or added here',
+      st: [['active', 'Active'], ['inactive', 'Inactive']],
+      f: [['code', 'Code'], ['name', 'Name', 1], ['email', 'Email', 1, 'email'], ['phone', 'Phone', 0, 'tel'], ['city', 'City'], ['origin', 'Origin', 0, ['Registration', 'Self sign-up', 'Hackathon / internship', 'Partner sign-on', 'Added by admin']], ['course', 'Course', 0, 'course'], ['batch', 'Batch']] },
+    user: { tab: 'husr', label: '👥 Users', title: 'Users', sub: 'Manage all system user accounts',
+      st: [['active', 'Active'], ['inactive', 'Inactive']],
+      f: [['name', 'Name', 1], ['email', 'Email', 1, 'email'], ['role', 'Role', 1, ['admin', 'staff', 'trainer', 'student']], ['origin', 'Origin', 0, ['Staff', 'Self sign-up', 'Partner sign-on', 'Registration', 'Added by admin']]] },
+    course: { tab: 'hcrs', label: '📘 Courses', title: 'Courses', sub: 'InGage + Google programs. Active programs show to learners under Explore.',
+      st: [['active', 'Active'], ['inactive', 'Inactive']],
+      f: [['title', 'Title', 1], ['code', 'Code'], ['price', 'Price (₹, 0 = complimentary)', 0, 'number'], ['category', 'Category'], ['desc', 'Short description', 0, 'area'], ['image', 'Image link'], ['slug', 'Website page (e.g. generative-ai)']] },
+    batch: { tab: 'hbat', label: '🗓️ Batches', title: 'Batches', sub: 'Scheduled runs of each course',
+      st: [['open', 'Open for enrollment'], ['running', 'In progress'], ['completed', 'Completed'], ['closed', 'Closed']],
+      f: [['code', 'Code'], ['batch', 'Batch', 1], ['course', 'Course', 1, 'course'], ['trainer', 'Trainer'], ['starts', 'Starts', 0, 'date'], ['tz', 'Time zone'], ['capacity', 'Capacity', 0, 'number']] },
+    readiness: { tab: 'hcr', label: '🎯 Career Readiness', title: 'Career Readiness', sub: 'Responses to the Career Readiness Challenge',
+      st: [['pending', 'New'], ['reviewed', 'Reviewed']],
+      f: [['name', 'Name', 1], ['email', 'Email', 1, 'email'], ['phone', 'Phone', 0, 'tel'], ['domain', 'Domain'], ['score', 'Score', 0, 'number'], ['total', 'Out of', 0, 'number'], ['college', 'College'], ['year', 'Year']] }
+  };
+  var TAB = {}; Object.keys(K).forEach(function (k) { TAB[K[k].tab] = k; });
+
+  /* ---------- storage: Supabase for staff, else this browser ---------- */
+  var H = { rows: [], cloud: false, loaded: false, busy: false, err: '' };
+  var V = { q: '', st: 'pending', view: 'queue', crs: [], sel: {}, open: {} };
+  function local() { return (w.ld && w.ld(LK, [])) || []; }
+  function saveLocal(rows) { if (w.sv) w.sv(LK, rows); }
+  function sb() { return !!(w.sbOn && w.sbOn() && w.sbGet); }
+  function staffCloud() { return sb() && !!(w.CLOUD && w.CLOUD.staff); }
+  function uid() { return (w.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function nowIso() { return new Date().toISOString(); }
+
+  function load(cb) {
+    H.busy = true;
+    if (!staffCloud()) { H.rows = local(); H.cloud = false; H.loaded = true; H.busy = false; cb && cb(); return; }
+    var bad = function (e) { H.err = (e && e.message) || String(e || 'error'); H.rows = local(); H.cloud = false; H.loaded = true; H.busy = false; cb && cb(); };
+    w.sbGet(function (c) {
+      var out = [], page = 0;
+      (function next() {
+        try {
+        c.from(T).select('id,kind,status,deleted,data,created_at,updated_at').order('created_at', { ascending: false }).range(page * 1000, page * 1000 + 999).then(function (r) {
+          if (r.error) { H.err = r.error.message || 'error'; H.rows = local(); H.cloud = false; H.loaded = true; H.busy = false; cb && cb(); return; }
+          out = out.concat(r.data || []);
+          if ((r.data || []).length == 1000 && page < 20) { page++; next(); return; }
+          H.rows = out; H.cloud = true; H.err = ''; H.loaded = true; H.busy = false; cb && cb();
+        }, bad);
+        } catch (e) { bad(e); }
+      })();
+    });
+  }
+  // rows: [{id?, kind, status, deleted, data}] – inserts new, updates existing
+  function put(rows, cb) {
+    rows.forEach(function (r) { if (!r.id) { r.id = uid(); r.created_at = r.created_at || nowIso(); r._new = 1; } r.updated_at = nowIso(); r.deleted = !!r.deleted; });
+    var done = function (err) {
+      if (!err) rows.forEach(function (r) { delete r._new; var i = H.rows.findIndex(function (x) { return x.id == r.id; }); if (i > -1) H.rows[i] = r; else H.rows.unshift(r); });
+      if (!H.cloud) saveLocal(H.rows);
+      cb && cb(err);
+    };
+    if (!H.cloud) { done(); return; }
+    w.sbGet(function (c) {
+      var body = rows.map(function (r) { return { id: r.id, kind: r.kind, status: r.status, deleted: r.deleted, data: r.data, created_at: r.created_at }; });
+      var chunks = [], i; for (i = 0; i < body.length; i += 500) chunks.push(body.slice(i, i + 500));
+      (function next(k) {
+        if (k >= chunks.length) { done(); return; }
+        c.from(T).upsert(chunks[k]).then(function (r) { if (r.error) done(r.error.message); else next(k + 1); }, function (e) { done((e && e.message) || 'network'); });
+      })(0);
+    });
+  }
+  function drop(ids, cb) {
+    var done = function (err) { if (!err) H.rows = H.rows.filter(function (r) { return ids.indexOf(r.id) < 0; }); if (!H.cloud) saveLocal(H.rows); cb && cb(err); };
+    if (!H.cloud) { done(); return; }
+    w.sbGet(function (c) { c.from(T).delete().in('id', ids).then(function (r) { done(r.error && r.error.message); }, function (e) { done((e && e.message) || 'network'); }); });
+  }
+  function rowsOf(k) { return H.rows.filter(function (r) { return r.kind == k; }); }
+  function fail(m) { w.sw({ icon: 'error', title: 'Could not save', text: String(m || ''), confirmButtonText: 'OK' }); }
+
+  /* ---------- helpers ---------- */
+  function fmtDate(s, t) {
+    if (!s) return '—'; var x = new Date(s); if (isNaN(x)) return esc(s);
+    return x.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) + (t ? ', ' + x.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) : '');
+  }
+  function stLabel(k, s) { var a = (K[k].st.filter(function (x) { return x[0] == s; })[0] || [s, s]); return a[1]; }
+  function pill(k, s) {
+    var col = { pending: '#fff4cc;color:#8a6200', verified: '#e7f6d6;color:#3d6b0e', invited: '#e3efff;color:#1d4fa3', password: '#e8e3ff;color:#4b3aa3', rejected: '#fde8e7;color:#b3261e',
+      active: '#e7f6d6;color:#3d6b0e', inactive: '#eceff3;color:#55606e', open: '#e7f6d6;color:#3d6b0e', running: '#e3efff;color:#1d4fa3', completed: '#eceff3;color:#55606e', closed: '#fde8e7;color:#b3261e',
+      contacted: '#e3efff;color:#1d4fa3', scheduled: '#e8e3ff;color:#4b3aa3', done: '#e7f6d6;color:#3d6b0e', reviewed: '#e7f6d6;color:#3d6b0e' }[s] || '#eceff3;color:#55606e';
+    return '<span class="hbp" style="background:' + col + '">' + esc(stLabel(k, s)) + '</span>';
+  }
+  function programs() { return rowsOf('course').filter(function (r) { return !r.deleted; }).map(function (r) { return r.data.title; }).filter(Boolean); }
+  function courseNames() { var a = programs(); SEED.forEach(function (s) { if (a.indexOf(s.title) < 0) a.push(s.title); }); return a; }
+  function img0(p) { return img(p); }
+  function money(v) { return v === '' || v == null ? '—' : (+v ? '₹' + (+v).toLocaleString('en-IN') : 'Complimentary'); }
+  function img(p) {
+    p = String(p || ''); if (!p || /^(https?:|data:)/.test(p)) return p;
+    return /ingageedutech\.com$|^localhost$|^127\./.test(location.hostname) ? p : 'https://www.ingageedutech.com' + p;
+  }
+  function nextCode() {
+    var n = rowsOf('student').reduce(function (m, r) { var x = /(\d+)$/.exec(r.data.code || ''); return x ? Math.max(m, +x[1]) : m; }, 0) + 1;
+    return 'ING-' + String(n).padStart(6, '0');
+  }
+  function match(r, q) { if (!q) return true; q = q.toLowerCase(); return Object.keys(r.data).some(function (k) { return String(r.data[k] == null ? '' : r.data[k]).toLowerCase().indexOf(q) > -1; }); }
+
+  /* ---------- add / edit form ---------- */
+  function field(k, f, v) {
+    var id = 'hf_' + f[0], t = f[3], req = f[2] ? ' *' : '', val = v == null ? '' : v;
+    var lab = '<label for="' + id + '" style="display:block;text-align:left;font-weight:600;margin:10px 0 4px">' + esc(f[1]) + req + '</label>';
+    if (Array.isArray(t)) return lab + '<select id="' + id + '" class="swal2-select" style="width:100%;margin:0">' + ['<option value="">—</option>'].concat(t.map(function (o) { return '<option' + (o == val ? ' selected' : '') + '>' + esc(o) + '</option>'; })).join('') + '</select>';
+    if (t == 'course') return lab + '<select id="' + id + '" class="swal2-select" style="width:100%;margin:0">' + ['<option value="">—</option>'].concat(courseNames().map(function (o) { return '<option' + (o == val ? ' selected' : '') + '>' + esc(o) + '</option>'; })).join('') + (val && courseNames().indexOf(val) < 0 ? '<option selected>' + esc(val) + '</option>' : '') + '</select>';
+    if (t == 'area') return lab + '<textarea id="' + id + '" class="swal2-textarea" style="width:100%;margin:0;min-height:70px">' + esc(val) + '</textarea>';
+    return lab + '<input id="' + id + '" class="swal2-input" style="width:100%;margin:0" type="' + (t == 'email' || t == 'tel' || t == 'number' || t == 'date' ? t : 'text') + '" value="' + esc(t == 'date' ? String(val).slice(0, 10) : val) + '">';
+  }
+  function readForm(k) {
+    var o = {}, bad = '';
+    K[k].f.forEach(function (f) { var e = $('hf_' + f[0]); if (!e) return; var v = String(e.value || '').trim(); if (f[3] == 'number' && v !== '') v = +v; o[f[0]] = v; if (f[2] && v === '' && !bad) bad = f[1]; });
+    if (!bad && o.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.email)) bad = 'a valid email';
+    return { o: o, bad: bad };
+  }
+  function stSelect(k, cur) {
+    return '<label for="hf__st" style="display:block;text-align:left;font-weight:600;margin:10px 0 4px">Status</label><select id="hf__st" class="swal2-select" style="width:100%;margin:0">' +
+      K[k].st.map(function (s) { return '<option value="' + s[0] + '"' + (s[0] == cur ? ' selected' : '') + '>' + esc(s[1]) + '</option>'; }).join('') + '</select>';
+  }
+  w.hubEdit = function (k, id) {
+    var r = id ? H.rows.filter(function (x) { return x.id == id; })[0] : null, data = r ? r.data : {};
+    if (!r && k == 'student') data = { code: nextCode(), origin: 'Added by admin' };
+    if (!r && k == 'batch') data = { tz: 'Asia/Kolkata', capacity: 50 };
+    if (!r && k == 'readiness') data = { total: 125 };
+    w.Swal.fire({ title: (r ? 'Edit ' : 'Add ') + ({ registration: 'student registration', college: 'college', student: 'student', user: 'user', course: 'course', batch: 'batch', readiness: 'response' })[k],
+      html: '<div style="max-height:60vh;overflow:auto;padding:2px 4px">' + K[k].f.map(function (f) { return field(k, f, data[f[0]]); }).join('') + stSelect(k, r ? r.status : K[k].st[0][0]) + '</div>',
+      showCancelButton: true, confirmButtonText: 'Save', confirmButtonColor: '#5f8f1a', focusConfirm: false, width: 620,
+      preConfirm: function () { var x = readForm(k); if (x.bad) { w.Swal.showValidationMessage('Please fill ' + x.bad); return false; } x.st = $('hf__st').value; return x; }
+    }).then(function (res) {
+      if (!res.isConfirmed) return;
+      var row = r ? Object.assign({}, r, { data: Object.assign({}, r.data, res.value.o), status: res.value.st }) : { kind: k, status: res.value.st, data: res.value.o };
+      put([row], function (err) { if (err) fail(err); else { w.sw({ toast: true, position: 'top-end', icon: 'success', title: 'Saved', timer: 1500, showConfirmButton: false }); w.adRender(); } });
+    });
+  };
+
+  /* ---------- actions ---------- */
+  function byIds(ids) { return H.rows.filter(function (r) { return ids.indexOf(r.id) > -1; }); }
+  function studentFor(reg) {
+    var em = String(reg.data.email || '').toLowerCase(); if (!em) return null;
+    var ex = rowsOf('student').filter(function (s) { return String(s.data.email || '').toLowerCase() == em; })[0];
+    if (ex) return null;
+    return { kind: 'student', status: 'active', data: { code: nextCode(), name: reg.data.name, email: reg.data.email, phone: reg.data.phone, city: reg.data.city, origin: 'Registration', course: reg.data.course } };
+  }
+  w.hubSet = function (ids, st) {
+    ids = [].concat(ids); var rows = byIds(ids).map(function (r) { return Object.assign({}, r, { status: st }); }), extra = [];
+    if (st == 'verified') rows.forEach(function (r) { if (r.kind == 'registration') { var s = studentFor(r); if (s) { extra.push(s); H.rows.push({ kind: 'student', data: s.data, id: 'tmp' }); } } });
+    H.rows = H.rows.filter(function (r) { return r.id != 'tmp'; });
+    put(rows.concat(extra), function (err) {
+      if (err) return fail(err);
+      V.sel = {};
+      w.sw({ toast: true, position: 'top-end', icon: 'success', title: rows.length + ' updated' + (extra.length ? ' · ' + extra.length + ' student account' + (extra.length > 1 ? 's' : '') + ' created' : ''), timer: 2200, showConfirmButton: false });
+      w.adRender();
+    });
+  };
+  w.hubDel = function (ids, hard) {
+    ids = [].concat(ids); if (!ids.length) return;
+    w.sw({ icon: 'warning', title: hard ? 'Delete permanently?' : 'Delete ' + ids.length + ' item' + (ids.length > 1 ? 's' : '') + '?', text: hard ? 'This cannot be undone.' : 'Registrations move to Deleted, where you can restore them. Other items are removed.',
+      showCancelButton: true, confirmButtonText: 'Delete', confirmButtonColor: '#b3261e', reverseButtons: true }).then(function (r) {
+      if (!r.isConfirmed) return;
+      var rs = byIds(ids), soft = !hard && rs.every(function (x) { return x.kind == 'registration'; });
+      var cb = function (err) { if (err) return fail(err); V.sel = {}; w.adRender(); };
+      if (soft) put(rs.map(function (x) { return Object.assign({}, x, { deleted: true }); }), cb); else drop(ids, cb);
+    });
+  };
+  w.hubRestore = function (id) { var r = byIds([id])[0]; if (r) put([Object.assign({}, r, { deleted: false })], function (err) { if (err) fail(err); else w.adRender(); }); };
+  w.hubSel = function (id, on) { if (on) V.sel[id] = 1; else delete V.sel[id]; w.adRender(); };
+  w.hubSelAll = function (on, ids) { V.sel = {}; if (on) String(ids).split(',').forEach(function (i) { if (i) V.sel[i] = 1; }); w.adRender(); };
+  w.hubV = function (k, v) { V[k] = v; if (k != 'sel') V.sel = {}; w.adRender(); };
+  w.hubCrs = function (c) { var i = V.crs.indexOf(c); if (i > -1) V.crs.splice(i, 1); else V.crs.push(c); w.adRender(); };
+  w.hubQ = function (v) { V.q = v; clearTimeout(w.__hubQT); w.__hubQT = setTimeout(function () { w.adRender(); var e = $('hubq'); if (e) { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } }, 250); };
+  w.hubToggle = function (id) { V.open[id] = !V.open[id]; w.adRender(); };
+  w.hubReload = function () { H.loaded = false; w.adRender(); };
+  w.hubSeed = function () {
+    var have = programs();
+    put(SEED.filter(function (s) { return have.indexOf(s.title) < 0; }).map(function (s) { return { kind: 'course', status: 'active', data: Object.assign({}, s) }; }), function (err) { if (err) fail(err); else w.adRender(); });
+  };
+
+  /* ---------- export / import ---------- */
+  w.hubExport = function (k) {
+    var rs = list(k), fs = K[k].f.map(function (f) { return f[0]; });
+    var extra = []; rs.forEach(function (r) { Object.keys(r.data).forEach(function (x) { if (fs.indexOf(x) < 0 && extra.indexOf(x) < 0) extra.push(x); }); });
+    var rows = [K[k].f.map(function (f) { return f[1]; }).concat(extra, ['Status', 'Created'])].concat(rs.map(function (r) {
+      return fs.concat(extra).map(function (x) { var v = r.data[x]; return v && typeof v == 'object' ? JSON.stringify(v) : v; }).concat([stLabel(k, r.status), r.created_at]);
+    }));
+    w.csvDl(k + '-' + new Date().toISOString().slice(0, 10) + '.csv', rows);
+  };
+  function xlsx(cb) {
+    if (w.XLSX) return cb();
+    var s = d.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+    s.onload = function () { cb(); }; s.onerror = function () { cb('Could not load the Excel reader. Save the sheet as CSV and import that.'); }; d.head.appendChild(s);
+  }
+  function parseCsv(t) {
+    var rows = [], row = [], cur = '', q = false, i, ch;
+    for (i = 0; i < t.length; i++) {
+      ch = t[i];
+      if (q) { if (ch == '"') { if (t[i + 1] == '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+      else if (ch == '"') q = true; else if (ch == ',') { row.push(cur); cur = ''; } else if (ch == '\n' || ch == '\r') { if (ch == '\r' && t[i + 1] == '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; } else cur += ch;
+    }
+    if (cur || row.length) { row.push(cur); rows.push(row); }
+    var hd = (rows.shift() || []).map(function (h) { return String(h).replace(/^﻿/, '').trim(); });
+    return rows.filter(function (r) { return r.some(function (v) { return String(v).trim(); }); }).map(function (r) { var o = {}; hd.forEach(function (h, j) { o[h] = r[j]; }); return o; });
+  }
+  // column names from the old portal's exports and common spellings
+  var ALIAS = {
+    name: /^(student |full |user )?name$|^student$|^learner/i, email: /e-?mail/i, phone: /phone|mobile|contact (no|number)|whatsapp/i,
+    course: /^(purchased )?(course|program(me)?)( name)?$|purchased/i, comp: /complimentary|free course/i, package: /package/i, amount: /amount|paid|fee/i,
+    txn: /transaction|txn|utr|payment id/i, college: /^college|institution|organi[sz]ation/i, city: /^city|^location$/i, note: /note|remark|comment/i,
+    location: /location|city|district/i, rep: /representative|contact person|spoc/i, designation: /designation|role$/i, departments: /department/i,
+    year: /^year|study year/i, students: /students|count|strength/i, webinar: /webinar/i, code: /code|student id|^id$/i, origin: /origin|source/i,
+    role: /^role$/i, title: /^title$|^course( name)?$/i, price: /price/i, category: /category/i, desc: /description|summary/i, image: /image|thumbnail/i,
+    batch: /^batch( name)?$/i, trainer: /trainer|mentor|faculty/i, starts: /start/i, tz: /time ?zone|tz/i, capacity: /capacity|seats/i,
+    domain: /domain|interest|track/i, score: /^score|marks|total score/i, total: /out of|max/i
+  };
+  function mapRow(k, o) {
+    var data = {}, used = {}, st = '', created = '';
+    Object.keys(o).forEach(function (h) {
+      var v = o[h]; if (v == null || String(v).trim() === '') return; v = typeof v == 'string' ? v.trim() : v;
+      if (/^status$/i.test(h)) { st = String(v).toLowerCase(); return; }
+      if (/^(created|registered|joined|submitted|date)/i.test(h) && !created) { created = v; return; }
+      var hit = K[k].f.filter(function (f) { return !used[f[0]] && ALIAS[f[0]] && ALIAS[f[0]].test(h); })[0];
+      if (hit) { used[hit[0]] = 1; data[hit[0]] = v; } else data[h] = v; // keep every other column (e.g. readiness answers)
+    });
+    if (k == 'readiness' && typeof data.score == 'string') { var m = /(\d+)\s*\/\s*(\d+)/.exec(data.score); if (m) { data.score = +m[1]; data.total = +m[2]; } }
+    var okSt = K[k].st.map(function (s) { return s[0]; }), lab = K[k].st.filter(function (s) { return s[1].toLowerCase() == st; })[0];
+    var status = okSt.indexOf(st) > -1 ? st : lab ? lab[0] : (/open/.test(st) ? 'open' : K[k].st[0][0]);
+    var c = created ? new Date(created) : null;
+    return { kind: k, status: status, data: data, created_at: c && !isNaN(c) ? c.toISOString() : undefined };
+  }
+  w.hubImport = function (k, inp) {
+    var f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+    var go = function (list_) {
+      var rows = list_.map(function (o) { return mapRow(k, o); }).filter(function (r) { return Object.keys(r.data).length; });
+      var key = function (r) { return String(r.data.email || r.data.code || r.data.title || r.data.college || '').toLowerCase() + '|' + String(r.data.course || r.data.batch || '').toLowerCase(); };
+      var have = {}; rowsOf(k).forEach(function (r) { have[key(r)] = 1; });
+      var fresh = rows.filter(function (r) { var x = key(r); if (x == '|' || !have[x]) { have[x] = 1; return true; } return false; });
+      if (k == 'student') fresh.forEach(function (r) { if (!r.data.code) { r.data.code = nextCode(); H.rows.push({ kind: 'student', data: r.data, id: 'tmp' }); } });
+      H.rows = H.rows.filter(function (r) { return r.id != 'tmp'; });
+      if (!fresh.length) { w.sw({ icon: 'info', title: 'Nothing new to import', text: rows.length + ' rows read; all of them are already in the list.', confirmButtonText: 'OK' }); return; }
+      w.sw({ icon: 'question', title: 'Import ' + fresh.length + ' row' + (fresh.length > 1 ? 's' : '') + '?', html: 'Read <b>' + rows.length + '</b> rows from <b>' + esc(f.name) + '</b>.' + (rows.length - fresh.length ? '<br>' + (rows.length - fresh.length) + ' already in the list will be skipped.' : '') + (H.cloud ? '' : '<br><br>⚠️ Saving in this browser only (staff sign-in with Supabase saves for everyone).'),
+        showCancelButton: true, confirmButtonText: 'Import' }).then(function (r) {
+        if (!r.isConfirmed) return;
+        put(fresh, function (err) { if (err) fail(err); else { w.sw({ icon: 'success', title: 'Imported ' + fresh.length, timer: 1800, showConfirmButton: false }); w.adRender(); } });
+      });
+    };
+    if (/\.csv$/i.test(f.name)) { var rd = new FileReader(); rd.onload = function () { go(parseCsv(String(rd.result))); }; rd.readAsText(f); return; }
+    xlsx(function (err) {
+      if (err) return w.sw({ icon: 'error', title: 'Excel reader unavailable', text: err });
+      var rd = new FileReader();
+      rd.onload = function () { try { var wb = w.XLSX.read(rd.result, { type: 'array', cellDates: true }); go(w.XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '', raw: false })); } catch (e) { w.sw({ icon: 'error', title: 'Could not read the file', text: e.message }); } };
+      rd.readAsArrayBuffer(f);
+    });
+  };
+
+  /* ---------- lists ---------- */
+  function list(k) {
+    return rowsOf(k).filter(function (r) {
+      if (k == 'registration') { if (V.view == 'deleted' ? !r.deleted : r.deleted) return false; if (V.view != 'deleted' && V.st != 'all' && r.status != V.st) return false; if (V.crs.length && V.crs.indexOf(r.data.course) < 0) return false; }
+      else if (r.deleted) return false;
+      if (k == 'user' && V.role && r.data.role != V.role) return false;
+      if (k == 'user' && V.ust && r.status != V.ust) return false;
+      if (k == 'user' && V.org && r.data.origin != V.org) return false;
+      return match(r, V.q);
+    }).sort(function (a, b) { return String(b.created_at).localeCompare(String(a.created_at)); });
+  }
+  var btn = function (t, on, cls) { return '<button type="button" class="btn' + (cls ? ' ' + cls : '') + '" onclick="' + on + '">' + t + '</button>'; };
+  var chip = function (t, on, act) { return '<span class="chip' + (act ? ' on' : '') + '" onclick="' + on + '">' + t + '</span>'; };
+  function tools(k, extra) {
+    return '<div class="hbt"><div><h3 style="margin:0">' + esc(K[k].title) + '</h3><p class="meta" style="margin:4px 0 0">' + esc(K[k].sub) + '</p></div><div class="hba">' + (extra || '') +
+      btn('➕ Add', "hubEdit('" + k + "')") + '<label class="btn o" style="cursor:pointer">⬆ Import Excel / CSV<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="hubImport(\'' + k + '\',this)"></label>' +
+      btn('⬇ Export', "hubExport('" + k + "')", 'o') + btn('↻', 'hubReload()', 'o') + '</div></div>';
+  }
+  function search(k, n, ph) {
+    return '<div class="hbs"><input id="hubq" placeholder="' + esc(ph) + '" value="' + esc(V.q) + '" oninput="hubQ(this.value)"><span class="hbn">' + n + ' ' + (k == 'readiness' ? 'response' : k == 'college' ? 'registration' : 'item') + (n == 1 ? '' : 's') + '</span></div>';
+  }
+  function table(hd, rows, empty) {
+    return '<div class="tw"><table class="hbtbl"><thead><tr>' + hd.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      (rows.length ? rows.join('') : '<tr><td colspan="' + hd.length + '" class="meta" style="padding:18px">' + empty + '</td></tr>') + '</tbody></table></div>';
+  }
+  var ed = function (k, r) { return btn('Edit', "hubEdit('" + k + "','" + r.id + "')", 'o hbsm') + btn('Delete', "hubDel('" + r.id + "')", 'hbsm hbdel'); };
+
+  var PAGE = {
+    registration: function () {
+      var k = 'registration', rs = list(k), del = V.view == 'deleted', ids = rs.map(function (r) { return r.id; }), sel = Object.keys(V.sel);
+      var h = tools(k, '<a class="btn o" href="#register" target="_blank" rel="noopener" title="The public registration form">📄 Registration form ↗</a>');
+      h += '<div class="hbf"><b>VIEW</b>' + chip('Queue', "hubV('view','queue')", !del) + chip('Deleted', "hubV('view','deleted')", del) + '</div>';
+      if (!del) h += '<div class="hbf"><b>STATUS</b>' + chip('All', "hubV('st','all')", V.st == 'all') + K[k].st.map(function (s) { return chip(s[1] + ' (' + rowsOf(k).filter(function (r) { return !r.deleted && r.status == s[0]; }).length + ')', "hubV('st','" + s[0] + "')", V.st == s[0]); }).join('') + '</div>';
+      h += '<div class="hbf"><b>COURSE</b>' + courseNames().map(function (c) { return chip((V.crs.indexOf(c) > -1 ? '☑ ' : '☐ ') + esc(c), "hubCrs(this.dataset.c)", V.crs.indexOf(c) > -1).replace('<span ', '<span data-c="' + esc(c) + '" '); }).join('') + '</div>';
+      h += search(k, rs.length, 'Search by name, email or phone');
+      if (sel.length) h += '<div class="hbbulk"><b>' + sel.length + ' selected</b>' + (del ? btn('Restore', "hubSelRestore()", 'o hbsm') + btn('Delete permanently', "hubDel(Object.keys(hubSelIds()),1)", 'hbsm hbdel') :
+        btn('Verify payment', "hubSet(Object.keys(hubSelIds()),'verified')", 'hbsm') + btn('Reject', "hubSet(Object.keys(hubSelIds()),'rejected')", 'o hbsm') + btn('Delete', "hubDel(Object.keys(hubSelIds()))", 'hbsm hbdel')) + '</div>';
+      var all = rs.length && rs.every(function (r) { return V.sel[r.id]; });
+      return h + table(['<input type="checkbox" aria-label="Select all"' + (all ? ' checked' : '') + ' onchange="hubSelAll(this.checked,\'' + ids.join(',') + '\')">', 'Student', 'Purchased course', 'Complimentary', 'Registered', 'Status', 'Actions'], rs.map(function (r) {
+        var x = r.data, act;
+        if (del) act = btn('Restore', "hubRestore('" + r.id + "')", 'o hbsm') + btn('Delete', "hubDel('" + r.id + "',1)", 'hbsm hbdel');
+        else act = (r.status == 'pending' || r.status == 'rejected' ? btn('Verify payment', "hubSet('" + r.id + "','verified')", 'hbsm') : '') +
+          (r.status == 'verified' ? btn('Mark invited', "hubSet('" + r.id + "','invited')", 'o hbsm') : '') + (r.status == 'invited' ? btn('Password created', "hubSet('" + r.id + "','password')", 'o hbsm') : '') +
+          (r.status == 'pending' ? btn('Reject', "hubSet('" + r.id + "','rejected')", 'o hbsm') : '') + btn('Edit', "hubEdit('registration','" + r.id + "')", 'o hbsm') + btn('Delete', "hubDel('" + r.id + "')", 'hbsm hbdel');
+        var pay = [x.package, x.amount !== '' && x.amount != null ? '₹' + (+x.amount || x.amount).toLocaleString('en-IN') : '', x.txn ? 'Transaction ID: ' + x.txn : ''].filter(Boolean).join(' · ');
+        return '<tr><td><input type="checkbox" aria-label="Select"' + (V.sel[r.id] ? ' checked' : '') + ' onchange="hubSel(\'' + r.id + '\',this.checked)"></td><td><b>' + esc(x.name || '—') + '</b><div class="meta">' + esc(x.email || '') + '</div><div class="meta">' + esc(x.phone || '') + '</div></td><td>' + esc(x.course || '—') + '</td><td>' + esc(x.comp || '—') + '</td><td>' + fmtDate(r.created_at) + '</td><td>' + pill(k, r.status) + '</td><td><div class="hbact">' + act + '</div>' + (pay ? '<div class="meta" style="margin-top:6px;text-align:right">' + esc(pay) + '</div>' : '') + '</td></tr>';
+      }), del ? 'Nothing deleted.' : 'No registrations here yet. New ones from the registration form appear as Pending.');
+    },
+    college: function () {
+      var k = 'college', rs = list(k);
+      return tools(k) + search(k, rs.length, 'Search college, location, contact or email…') + table(['College', 'Representative', 'Contact', 'Departments', 'Year', 'Students', 'Webinar date', 'Submitted', 'Status', ''], rs.map(function (r) {
+        var x = r.data;
+        return '<tr><td><b>' + esc(x.college || '—') + '</b><div class="meta">' + esc(x.location || '') + '</div></td><td>' + esc(x.rep || '—') + '<div class="meta">' + esc(x.designation || '') + '</div></td><td>' + (x.email ? '<a class="lk" href="mailto:' + esc(x.email) + '">' + esc(x.email) + '</a>' : '') + '<div class="meta">' + esc(x.phone || '') + '</div></td><td>' + esc(x.departments || '—') + '</td><td>' + esc(x.year || '—') + '</td><td style="text-align:right">' + esc(x.students || '—') + '</td><td>' + (x.webinar ? fmtDate(x.webinar) : '—') + '</td><td>' + fmtDate(r.created_at, 1) + '</td><td>' + pill(k, r.status) + '</td><td><div class="hbact">' + ed(k, r) + '</div></td></tr>';
+      }), 'No college registrations yet.');
+    },
+    student: function () {
+      var k = 'student', rs = list(k);
+      return tools(k) + search(k, rs.length, 'Search by name, email or code') + table(['Code', 'Name', 'Email', 'City', 'Origin', 'Joined', 'Status', 'Actions'], rs.map(function (r) {
+        var x = r.data;
+        return '<tr><td><code class="hbcode">' + esc(x.code || '—') + '</code></td><td><b>' + esc(x.name || '—') + '</b>' + (x.course ? '<div class="meta">' + esc(x.course) + (x.batch ? ' · ' + esc(x.batch) : '') + '</div>' : '') + '</td><td>' + esc(x.email || '') + '</td><td>' + esc(x.city || '—') + '</td><td>' + esc(x.origin || '—') + '</td><td>' + fmtDate(r.created_at) + '</td><td>' + pill(k, r.status) + '</td><td><div class="hbact">' + ed(k, r) + '</div></td></tr>';
+      }), 'No students yet. Verifying a registration creates the student account.');
+    },
+    user: function () {
+      var k = 'user', rs = list(k), sel = function (key, opts, all) { return '<select onchange="hubV(\'' + key + '\',this.value)"><option value="">' + all + '</option>' + opts.map(function (o) { var v = o[0] || o, l = o[1] || o; return '<option value="' + esc(v) + '"' + (V[key] == v ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join('') + '</select>'; };
+      var origins = rowsOf(k).map(function (r) { return r.data.origin; }).filter(function (v, i, a) { return v && a.indexOf(v) == i; });
+      return tools(k) + '<div class="hbs">' + '<input id="hubq" placeholder="Name or email" value="' + esc(V.q) + '" oninput="hubQ(this.value)">' + sel('role', [['admin', 'Admin'], ['staff', 'Staff'], ['trainer', 'Trainer'], ['student', 'Student']], 'All roles') + sel('ust', [['active', 'Active'], ['inactive', 'Inactive']], 'All statuses') + sel('org', origins, 'All origins') + '<span class="hbn">' + rs.length + ' users</span></div>' +
+        table(['Name', 'Email', 'Role', 'Origin', 'Status', 'Created at', 'Actions'], rs.map(function (r) {
+          var x = r.data;
+          return '<tr><td><b>' + esc(x.name || '—') + '</b></td><td>' + esc(x.email || '') + '</td><td><span class="hbrole">' + esc(String(x.role || '—').toUpperCase()) + '</span></td><td>' + esc(x.origin || '—') + '</td><td>' + pill(k, r.status) + '</td><td>' + fmtDate(r.created_at) + '</td><td><div class="hbact">' + ed(k, r) + '</div></td></tr>';
+        }), 'No users yet.');
+    },
+    course: function () {
+      var k = 'course', rs = list(k), miss = SEED.filter(function (s) { return programs().indexOf(s.title) < 0; }).length;
+      return tools(k, miss ? btn('Add the ' + miss + ' Google program' + (miss > 1 ? 's' : ''), 'hubSeed()') : '') + search(k, rs.length, 'Search courses') +
+        '<div class="grid g3 hbcards">' + (rs.map(function (r) {
+          var x = r.data, comp = x.price !== '' && x.price != null && !+x.price;
+          return '<div class="card hbcard">' + (x.image ? '<img src="' + esc(img(x.image)) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '<div style="padding:4px 2px"><div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">' + pill(k, r.status) + '<span class="hbp" style="background:' + (comp ? '#e3efff;color:#1d4fa3">Complimentary' : '#f3e6ff;color:#6b2fa3">Paid') + '</span></div><h3 style="margin:0 0 6px">' + esc(x.title || '—') + '</h3><p class="meta" style="margin:0 0 10px">' + esc(x.desc || '') + '</p>' +
+            '<div class="hbkv"><span>Code</span><b>' + esc(x.code || '—') + '</b></div><div class="hbkv"><span>Price</span><b>' + money(x.price) + '</b></div><div class="hbkv" style="border:0"><span class="meta">' + esc(x.category || '') + '</span><span>' + rowsOf('batch').filter(function (b) { return !b.deleted && b.data.course == x.title; }).length + ' batches</span></div><div class="hbact" style="margin-top:10px">' + ed(k, r) + '</div></div></div>';
+        }).join('') || '<p class="meta">No courses yet. Use “Add the Google programs” or ➕ Add.</p>') + '</div>';
+    },
+    batch: function () {
+      var k = 'batch', rs = list(k);
+      return tools(k) + search(k, rs.length, 'Search by code, batch, course or trainer') + table(['Code', 'Batch', 'Course', 'Trainer', 'Starts', 'Capacity', 'Enrolled', 'Status', 'Actions'], rs.sort(function (a, b) { return String(a.data.course).localeCompare(String(b.data.course)) || String(a.data.starts || '').localeCompare(String(b.data.starts || '')); }).map(function (r) {
+        var x = r.data, n = rowsOf('student').filter(function (s) { return !s.deleted && s.data.batch && (s.data.batch == x.code || s.data.batch == x.batch && s.data.course == x.course); }).length;
+        return '<tr><td><code class="hbcode">' + esc(x.code || '—') + '</code></td><td><b>' + esc(x.batch || '—') + '</b></td><td>' + esc(x.course || '—') + '</td><td>' + esc(x.trainer || 'Unassigned') + '</td><td>' + (x.starts ? fmtDate(x.starts) : '—') + '<div class="meta">' + esc(x.tz || '') + '</div></td><td>' + esc(x.capacity || '—') + '</td><td>' + n + '</td><td>' + pill(k, r.status) + '</td><td><div class="hbact">' + ed(k, r) + '</div></td></tr>';
+      }), 'No batches yet.');
+    },
+    readiness: function () {
+      var k = 'readiness', rs = list(k), main = ['name', 'email', 'phone', 'domain', 'score', 'total'];
+      return tools(k) + search(k, rs.length, 'Search name, email or domain…') + '<div class="hbcr">' + (rs.map(function (r) {
+        var x = r.data, op = V.open[r.id], more = Object.keys(x).filter(function (f) { return main.indexOf(f) < 0 && x[f] !== '' && x[f] != null; });
+        return '<div class="card hbcri"><div class="hbcrh" onclick="hubToggle(\'' + r.id + '\')" role="button" tabindex="0"><div><b>' + esc(x.name || '—') + '</b><div class="meta">' + esc([x.email, x.phone].filter(Boolean).join(' · ')) + '</div></div><div>' + esc(x.domain || '—') + '</div><div class="hbsc"><b>' + esc(x.score == null || x.score === '' ? '—' : x.score) + '</b>/' + esc(x.total || 125) + '</div><div class="meta">' + fmtDate(r.created_at, 1) + '</div><div>' + (op ? '▴' : '▾') + '</div></div>' +
+          (op ? '<div class="hbcrd">' + (more.length ? more.map(function (f) { var v = x[f]; return '<div class="hbkv"><span>' + esc(f) + '</span><b>' + esc(typeof v == 'object' ? JSON.stringify(v) : v) + '</b></div>'; }).join('') : '<p class="meta">No answers stored for this response.</p>') + '<div class="hbact" style="margin-top:10px">' + pill(k, r.status) + (r.status != 'reviewed' ? btn('Mark reviewed', "hubSet('" + r.id + "','reviewed')", 'o hbsm') : '') + ed(k, r) + '</div></div>' : '') + '</div>';
+      }).join('') || '<p class="meta">No responses yet.</p>') + '</div>';
+    }
+  };
+  w.hubSelIds = function () { return V.sel; };
+  w.hubSelRestore = function () { put(byIds(Object.keys(V.sel)).map(function (r) { return Object.assign({}, r, { deleted: false }); }), function (err) { if (err) fail(err); else { V.sel = {}; w.adRender(); } }); };
+
+  /* ---------- styles ---------- */
+  function css() {
+    if ($('hubcss')) return; var s = d.createElement('style'); s.id = 'hubcss';
+    s.textContent = '.hbrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-8px 0 20px;padding:10px 12px;border:1px solid var(--ln,#e3e8ef);border-radius:14px;background:#fafcf6}.hbrow>b{font-size:12px;letter-spacing:.08em;color:#55606e;margin-right:4px}' +
+      '.hbt{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start;margin-bottom:16px}.hba{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hba .btn,.hba label.btn{box-sizing:border-box;height:42px;margin:0;padding:0 18px!important;font:700 14px/1 Inter,sans-serif!important;text-transform:none!important;letter-spacing:0!important;border-radius:999px!important;white-space:nowrap}' +
+      '.hbf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}.hbf>b{font-size:12px;letter-spacing:.08em;color:#55606e;min-width:64px}' +
+      '.hbs{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0 14px}.hbs input,.hbs select{max-width:320px;margin:0}.hbs select{width:auto;min-width:150px}.hbn{background:#e3efff;color:#1d4fa3;font-weight:700;border-radius:999px;padding:6px 12px;font-size:13px}' +
+      '.hbtbl{width:100%;border-collapse:collapse}.hbtbl th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#55606e;padding:10px 10px;border-bottom:1px solid var(--ln,#e3e8ef);white-space:nowrap}.hbtbl td{padding:12px 10px;border-bottom:1px solid var(--ln,#eef1f5);vertical-align:middle}' +
+      '.hbp{display:inline-block;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}.hbact{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.hbsm{padding:6px 10px!important;font-size:13px!important;min-height:0}.hbdel{background:#d93025!important;border-color:#d93025!important;color:#fff!important}' +
+      '.hbcode{background:#f1f3f6;border-radius:6px;padding:3px 6px;font-size:12.5px}.hbrole{border:1.5px solid #7fae2e;color:#3d6b0e;border-radius:999px;padding:3px 10px;font-weight:700;font-size:12px}.hbbulk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff8e1;border-radius:12px;padding:8px 12px;margin:0 0 10px}' +
+      '.hbcard img{width:100%;border-radius:12px;display:block;aspect-ratio:16/9;object-fit:cover}.hbkv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--ln,#eef1f5)}.hbkv span{color:#55606e}' +
+      '.hbcr{display:grid;gap:10px}.hbcri{padding:14px 16px}.hbcrh{display:grid;grid-template-columns:minmax(180px,1.4fr) 1fr auto auto 20px;gap:14px;align-items:center;cursor:pointer}.hbsc b{font-size:22px}.hbcrd{margin-top:12px;border-top:1px solid var(--ln,#eef1f5);padding-top:8px}' +
+      '.adl{display:grid;grid-template-columns:248px minmax(0,1fr);gap:22px;align-items:start}.ads{position:sticky;top:12px;background:#fff;border:1px solid var(--ln,#e3e8ef);border-radius:16px;padding:12px;max-height:calc(100vh - 24px);overflow:auto}' +
+      '.ads .adsh,.ads .hbrow>b{display:block;font-size:11px;letter-spacing:.1em;color:#6b7686;margin:6px 8px 6px;font-weight:800}.ads .xo,.ads .hbrow{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;border:0;background:none;flex-wrap:nowrap}.ads .hbrow{margin-top:12px;padding-top:10px;border-top:1px solid var(--ln,#e3e8ef)}' +
+      '.ads .chip{display:block;width:100%;text-align:left;border:0;border-radius:10px;padding:9px 12px;background:none;font-weight:600;color:#1f2d44;white-space:normal}.ads .chip:hover{background:#f1f6e8}.ads .chip.on{background:#e6f2d4;color:#3d6b0e}' +
+      '.rgqr{display:flex;gap:14px;align-items:center;margin:14px 0 4px;padding:12px;border:1px solid #e3e8ef;border-radius:14px;background:#fafcf6}.rgqr img{width:150px;height:150px;object-fit:contain;background:#fff;border-radius:10px;flex:none}@media(max-width:520px){.rgqr{flex-direction:column;align-items:flex-start}}' +
+      '.adm{min-width:0}' +
+      '@media(max-width:900px){.adl{grid-template-columns:1fr}.ads{position:static;max-height:none}.ads .xo,.ads .hbrow{flex-direction:row;flex-wrap:wrap;gap:6px}.ads .chip{width:auto;background:#f4f6f9}}' +
+      '@media(max-width:700px){.hbcrh{grid-template-columns:1fr auto}.hbcrh>div:nth-child(2),.hbcrh>div:nth-child(4){grid-column:1/-1}.hbact{justify-content:flex-start}}';
+    d.head.appendChild(s);
+  }
+
+  /* ---------- Admin: add the Career Hub row and pages ---------- */
+  function hook() {
+    var orig = w.adRender; if (typeof orig != 'function' || orig.__hub) return;
+    var nw = function () {
+      var mine = TAB[w.AT];
+      if (H.loaded && !H.busy && !H.cloud && !H.err && staffCloud()) H.loaded = false; // staff sign-in finished after the first load
+      if (mine) { var keep = w.AT; w.AT = '__hub'; orig.apply(this, arguments); w.AT = keep; } else orig.apply(this, arguments);
+      var b = $('adb'); if (!b) return; css();
+      var bar = b.querySelector('.xo'); if (bar) bar.querySelectorAll('.chip.on').forEach(function (c) { if (mine) c.classList.remove('on'); });
+      var row = d.createElement('div'); row.className = 'hbrow';
+      row.innerHTML = '<b>CAREER HUB</b>' + Object.keys(K).map(function (k) { var n = k == 'registration' ? rowsOf(k).filter(function (r) { return !r.deleted && r.status == 'pending'; }).length : 0; return '<span class="chip' + (w.AT == K[k].tab ? ' on' : '') + '" onclick="AT=\'' + K[k].tab + '\';hubResetView();adRender()">' + K[k].label + (n ? ' (' + n + ')' : '') + '</span>'; }).join('');
+      if (bar) bar.insertAdjacentElement('afterend', row); else b.insertBefore(row, b.firstChild);
+      adminOn();
+      if (!mine) { layout(b); if (!H.loaded && !H.busy) load(function () { if (!TAB[w.AT] && location.hash == '#admin') nw(); }); return; }
+      Array.prototype.slice.call(b.children).forEach(function (c) { if (c !== bar && c !== row) c.remove(); });
+      var box = d.createElement('div'); box.className = 'card'; box.style.padding = '20px';
+      if (!H.loaded) { box.innerHTML = '<p class="meta">Loading…</p>'; b.appendChild(box); layout(b); if (!H.busy) load(function () { if (TAB[w.AT]) nw(); }); return; }
+      box.innerHTML = (H.cloud ? '' : '<div class="hbbulk" style="background:#eef6ff">ℹ️ ' + (sb() && w.CLOUD && w.CLOUD.uid && H.err ? 'The Career Hub table is not ready (' + esc(H.err) + '). Run <code>supabase/migrations/20261204090000_career_hub.sql</code> in Supabase → SQL Editor. ' : sb() ? 'Signed in with the local admin login: ' : '') + 'Changes are saved in this browser only. Log in to Admin with your staff email to save them for everyone.</div>') + PAGE[mine]();
+      b.appendChild(box);
+      layout(b);
+    };
+    nw.__hub = 1; w.adRender = nw;
+  }
+  /* admin layout: a left menu (Learning tabs, then Career Hub) and the page on the right */
+  function layout(b) {
+    if (b.querySelector(':scope > .adl')) return;
+    var bar = b.querySelector(':scope > .xo'), row = b.querySelector(':scope > .hbrow'); if (!bar && !row) return;
+    var g = d.createElement('div'), side = d.createElement('aside'), main = d.createElement('div');
+    g.className = 'adl'; side.className = 'ads'; main.className = 'adm';
+    Array.prototype.slice.call(b.childNodes).forEach(function (n) { if (n === bar || n === row) return; main.appendChild(n); });
+    if (w.dashTop) side.insertAdjacentHTML('beforeend', w.dashTop('a'));
+    if (bar) { side.insertAdjacentHTML('beforeend', '<b class="adsh">LEARNING</b>'); bar.removeAttribute('style'); side.appendChild(bar); }
+    if (row) side.appendChild(row);
+    if (w.dashBottom) side.insertAdjacentHTML('beforeend', '<div class="dsp"></div>' + w.dashBottom());
+    g.appendChild(side); g.appendChild(main); b.appendChild(g);
+  }
+  function adminOn() { d.body.classList.toggle('adm-on', (location.hash || '') == '#admin'); if (w.dashSync) w.dashSync(); }
+  w.addEventListener('hashchange', adminOn);
+  w.hubResetView = function () { V.q = ''; V.sel = {}; V.open = {}; };
+  hook();
+
+  /* ---------- All courses: the InGage + Google programs as course cards (chip "InGage + Google") ---------- */
+  var GCAT = 'InGage + Google';
+  function gCards(list, cls) {
+    var site = /ingageedutech\.com$|^localhost$|^127\./.test(location.hostname) ? '' : 'https://www.ingageedutech.com';
+    return list.map(function (p) {
+      var img = img0(p.image), m = money(p.price);
+      var free = !(+p.price) && p.price !== '' && p.price != null;
+      return '<a class="card cc kc gcard' + (cls ? ' ' + cls : '') + '" target="_top" href="' + (p.slug ? site + '/courses/' + esc(p.slug) : '#register') + '"' + (p.slug ? '' : ' onclick="HUB_PRE=this.dataset.t" data-t="' + esc(p.title) + '"') + '>' +
+        '<div class="top kcm"><div class="kci">' + (img ? '<img src="' + esc(img) + '" alt="' + esc(p.title) + '" loading="lazy" onerror="this.remove()">' : '<span class="kce">☁️</span>') + '</div><span class="kco"></span>' +
+        '<span class="kcb"><span class="kcg"><i style="color:#4285F4">G</i><i style="color:#EA4335">o</i><i style="color:#FBBC05">o</i><i style="color:#4285F4">g</i><i style="color:#34A853">l</i><i style="color:#EA4335">e</i></span><em>|</em>in<b>Gage</b></span>' +
+        '<div class="ctag kcx">' + (free ? '<span class="kcp">Complimentary</span>' : '<span class="kcp">Google certification</span><span class="kcp">📈 High demand</span>') + '</div></div>' +
+        '<div class="kcy"><div class="kcr"><div class="kcl"><h3 title="' + esc(p.title) + '">' + esc(p.title) + '</h3><p class="kcs">Google &amp; InGage EduTech • ' + esc(p.category || 'Google program') + '</p></div>' +
+        '<div class="kct">' + (m != '—' ? '<span class="cfee' + (/^₹/.test(m) ? '' : ' free') + '"><b>' + m + '</b></span>' : '') + '</div></div><div class="price">View course →</div></div></a>';
+    }).join('');
+  }
+  w.hubCards = gCards;
+  function addGoogle() {
+    var ch = $('chips'), cl = $('cl'); if (!ch || !cl || !w.hubPrograms) return;
+    if (!ch.querySelector('.gchip')) ch.insertAdjacentHTML('beforeend', '<span class="chip gchip' + (w.dep == GCAT ? ' on' : '') + '" onclick="dep=\'' + GCAT + '\';render()">' + GCAT + '</span>');
+    // a count on every category tab, like the website's course tabs
+    var gN = (PROG || SEED).length, V = w.cxVis ? w.cxVis() : [];
+    Array.prototype.forEach.call(ch.querySelectorAll('.chip'), function (e) {
+      if (e.querySelector('.cn')) return;
+      var n = e.textContent, k = e.classList.contains('gchip') ? gN : n == 'All' ? V.length + gN : V.filter(function (c) { return w.catOf && w.catOf(c) == n; }).length;
+      e.insertAdjacentHTML('beforeend', '<span class="cn">' + k + '</span>');
+    });
+    if (w.dep != 'All' && w.dep != GCAT) return;
+    var dep = w.dep, q = String(($('q') || {}).value || '').toLowerCase();
+    w.hubPrograms(function (L) {
+      if (w.dep != dep || !$('cl')) return;
+      var list = L.filter(function (p) { return (p.title + ' ' + (p.desc || '') + ' ' + (p.category || '')).toLowerCase().indexOf(q) > -1; });
+      var box = $('cl');
+      Array.prototype.slice.call(box.querySelectorAll('.gcard')).forEach(function (e) { e.remove(); });
+      if (dep == GCAT) box.innerHTML = list.length ? '' : '<p class="meta">No courses match your search.</p>';
+      else if (list.length) { var e = box.querySelector(':scope > p.meta'); if (e) e.remove(); }
+      box.insertAdjacentHTML('beforeend', gCards(list));
+    });
+  }
+  function hookList() {
+    if (typeof w.render != 'function' || w.render.__g) return;
+    var r0 = w.render, r1 = function () { var x = r0.apply(this, arguments); addGoogle(); return x; };
+    r1.__g = 1; w.render = r1;
+    if ($('cl') && $('cl').children.length) addGoogle();
+  }
+  hookList();
+  w.addEventListener('load', hookList);
+
+  /* ---------- public registration form (#register) ---------- */
+  function regSection() {
+    if ($('register')) return;
+    var host = $('courses') && $('courses').parentNode; if (!host) return;
+    var s = d.createElement('section'); s.className = 'v'; s.id = 'register';
+    s.innerHTML = '<div class="w" style="max-width:760px"><div class="fbar"></div><h2>Register for a <em>program</em></h2><p class="sub">Fill in your details and payment reference. Our team verifies the payment and sends your login.</p><div class="card" id="rgf"></div></div>';
+    host.insertBefore(s, $('courses').nextSibling);
+  }
+  function regForm(msg) {
+    var f = $('rgf'); if (!f) return;
+    var u = w.US || {}, pre = w.HUB_PRE || (/[?&]course=([^&#]+)/.exec(location.search) || [])[1]; w.HUB_PRE = '';
+    var cs = courseNames(), inp = function (id, lab, type, val, req) { return '<label for="' + id + '">' + lab + (req ? ' *' : '') + '</label><input id="' + id + '" type="' + type + '" value="' + esc(val || '') + '"' + (req ? ' required' : '') + '>'; };
+    var sel = function (id, lab, req, val) { return '<label for="' + id + '">' + lab + (req ? ' *' : '') + '</label><select id="' + id + '"><option value="">Select…</option>' + cs.map(function (c) { return '<option' + (c == val ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select>'; };
+    f.innerHTML = (msg || '') + inp('rg_n', 'Full name', 'text', u.name, 1) + inp('rg_e', 'Email', 'email', u.email, 1) + inp('rg_p', 'Phone', 'tel', '', 1) + sel('rg_c', 'Course you purchased', 1, pre ? decodeURIComponent(String(pre).replace(/\+/g, ' ')) : '') + sel('rg_cp', 'Complimentary course', 0) +
+      (w.qrPic && w.qrPic() ? '<div class="rgqr"><img src="' + esc(w.qrPic()) + '" alt="UPI QR code to pay ingage EduTech" onerror="this.parentNode.style.display=\'none\'"><div><b>Scan &amp; pay</b><p class="meta" style="margin:6px 0 0">Scan this QR in GPay, PhonePe, Paytm or any UPI app and pay the course fee. Then enter the amount and the 12-digit UTR / transaction ID below. Our team verifies it and creates your student account.</p></div></div>' : '') +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div>' + inp('rg_a', 'Amount paid (₹)', 'number', '') + '</div><div>' + inp('rg_t', 'Transaction ID', 'text', '') + '</div></div>' + inp('rg_co', 'College', 'text', '') + inp('rg_ci', 'City', 'text', '') +
+      '<br><button class="btn" type="button" onclick="hubRegister(this)">Submit registration →</button><p class="meta" style="margin:10px 0 0">We use these details only to verify your payment and create your account.</p>';
+  }
+  w.hubRegister = function (b) {
+    var v = function (i) { return String(($(i) || {}).value || '').trim(); };
+    var data = { name: v('rg_n'), email: v('rg_e'), phone: v('rg_p'), course: v('rg_c'), comp: v('rg_cp'), amount: v('rg_a') ? +v('rg_a') : '', txn: v('rg_t'), college: v('rg_co'), city: v('rg_ci'), source: 'Portal form' };
+    var bad = !data.name ? 'your name' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email) ? 'a valid email' : !/^[+\d][\d\s-]{7,}$/.test(data.phone) ? 'a valid phone number' : !data.course ? 'the course' : '';
+    if (bad) return w.sw({ icon: 'warning', title: 'Please enter ' + bad, confirmButtonText: 'OK' });
+    b.disabled = true; b.textContent = 'Submitting…';
+    var ok = function () { regForm('<div class="hbbulk" style="background:#e7f6d6">✅ Thank you, <b>' + esc(data.name) + '</b>! Your registration for <b>' + esc(data.course) + '</b> is received. We will verify the payment and email your login.</div>'); w.scrollTo(0, 0); };
+    var row = { id: uid(), kind: 'registration', status: 'pending', deleted: false, data: data };
+    if (sb()) w.sbGet(function (c) {
+      c.from(T).insert({ id: row.id, kind: row.kind, status: row.status, deleted: false, data: data }).then(function (r) {
+        if (r.error) { b.disabled = false; b.textContent = 'Submit registration →'; w.sw({ icon: 'error', title: 'Could not submit', text: 'Please try again, or contact us on WhatsApp. (' + r.error.message + ')' }); } else ok();
+      }, function () { b.disabled = false; b.textContent = 'Submit registration →'; w.sw({ icon: 'error', title: 'No connection', text: 'Please try again.' }); });
+    });
+    else { var all = local(); row.created_at = nowIso(); all.unshift(row); saveLocal(all); ok(); }
+  };
+
+  /* ---------- active programs for learners (Explore) ---------- */
+  var PROG = null;
+  w.hubPrograms = function (cb) {
+    if (PROG) return cb(PROG);
+    var order = function (t) { var i = SEED.map(function (x) { return x.title; }).indexOf(t); return i < 0 ? 99 : i; };
+    var fromRows = function (rs) { return rs.filter(function (r) { return r.kind == 'course' && r.status == 'active' && !r.deleted; }).map(function (r) { return r.data; }).sort(function (a, b) { return order(a.title) - order(b.title) || String(a.title).localeCompare(String(b.title)); }); };
+    var fallback = function () { var l = fromRows(local()); PROG = l.length ? l : SEED.map(function (s) { return Object.assign({}, s); }); cb(PROG); };
+    if (!sb()) return fallback();
+    w.sbGet(function (c) {
+      c.from(T).select('data,status,kind,deleted').eq('kind', 'course').eq('status', 'active').eq('deleted', false).then(function (r) {
+        if (r.error || !(r.data || []).length) return fallback(); PROG = fromRows(r.data); cb(PROG);
+      }, fallback);
+    });
+  };
+  w.hubImg = img;
+  w.hubMoney = money;
+  w.hubMyStudent = function (cb) {
+    var em = w.US && String(w.US.email || '').toLowerCase(); if (!em) return cb(null);
+    var l = local().filter(function (r) { return r.kind == 'student' && !r.deleted && String(r.data.email || '').toLowerCase() == em; })[0];
+    if (!sb()) return cb(l ? l.data : null);
+    w.sbGet(function (c) { c.from(T).select('data').eq('kind', 'student').eq('email', em).limit(1).then(function (r) { cb(r.data && r.data[0] ? r.data[0].data : l ? l.data : null); }, function () { cb(l ? l.data : null); }); });
+  };
+
+  regSection(); // now, so the page exists before other scripts check the address (#register)
+  function boot() {
+    regSection();
+    var h = (location.hash || '').replace(/^#/, '').split('?')[0];
+    if (h == 'register') { regForm(); if (w.route) w.route(); }
+    w.addEventListener('hashchange', function () { if (/^#register/.test(location.hash)) regForm(); });
+  }
+  if (d.readyState == 'loading') d.addEventListener('DOMContentLoaded', boot); else boot();
+})(window);

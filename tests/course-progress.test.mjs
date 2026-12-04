@@ -69,7 +69,7 @@ test('section menu scrolls to each section', async () => {
 
 test('My Learning shows completion %, milestone markers and badges', async () => {
   const s = await learner({ 1: [] });
-  s.w.location.hash = '#learn'; await sleep(80);
+  s.w.location.hash = '#learn'; await sleep(80); s.w.sdOpen(s.w.LC || +Object.keys(s.w.myE())[0]); await sleep(20); // opens the course from the student dashboard
   const ids = firstN(s.w, 1, 52);
   const all = JSON.parse(s.w.localStorage.getItem('sf_enr')); all[EMAIL][1].done = ids; s.w.localStorage.setItem('sf_enr', JSON.stringify(all));
   s.w.renderLearn(); await sleep(30);
@@ -89,7 +89,7 @@ test('My Learning shows completion %, milestone markers and badges', async () =>
 
 test('milestone pop-ups at 30% (resume), 50% (internships), 60% (career), 80% (placement prep), once each', async () => {
   const s = await learner({ 1: [] });
-  s.w.location.hash = '#learn'; await sleep(80);
+  s.w.location.hash = '#learn'; await sleep(80); s.w.sdOpen(s.w.LC || +Object.keys(s.w.myE())[0]); await sleep(20); // opens the course from the student dashboard
   const seen = popups(s.w);
   for (const id of lessonIds(s.w, 1)) {
     s.w.LC = 1; s.w.mark(id, true); await sleep(2);
@@ -108,7 +108,7 @@ test('milestone pop-ups at 30% (resume), 50% (internships), 60% (career), 80% (p
 
 test('the 30% pop-up opens the Resume builder', async () => {
   const s = await learner({ 1: [] });
-  s.w.location.hash = '#learn'; await sleep(60);
+  s.w.location.hash = '#learn'; await sleep(60); s.w.sdOpen(s.w.LC || +Object.keys(s.w.myE())[0]); await sleep(20); // opens the course from the student dashboard
   s.w.Swal.fire = (o) => Promise.resolve({ isConfirmed: /^30%/.test(o.title || '') });
   for (const id of firstN(s.w, 1, 31)) { s.w.LC = 1; s.w.mark(id, true); }
   await sleep(80);
@@ -122,14 +122,14 @@ test('progress made earlier is celebrated once when the learner opens My Learnin
   const ids = firstN(s0.w, 6, 62);
   const s = await learner({ 6: ids });
   const seen = popups(s.w);
-  s.w.LC = 6; s.w.location.hash = '#learn'; await sleep(80);
+  s.w.LC = 6; s.w.location.hash = '#learn'; await sleep(80); s.w.sdOpen(s.w.LC || +Object.keys(s.w.myE())[0]); await sleep(20); // opens the course from the student dashboard
   assert.deepEqual(milestonePops(seen), ['60% complete · career opportunities']);
   assert.match(seen.find((o) => /^60%/.test(o.title)).html, /SOC Analyst \(L1\)/, 'names career roles');
 });
 
 test('the milestone pop-up waits while another popup is open', async () => {
   const s = await learner({ 1: [] });
-  s.w.location.hash = '#learn'; await sleep(60);
+  s.w.location.hash = '#learn'; await sleep(60); s.w.sdOpen(s.w.LC || +Object.keys(s.w.myE())[0]); await sleep(20); // opens the course from the student dashboard
   let open = true;
   const seen = popups(s.w);
   s.w.Swal.isVisible = () => open; s.w.Swal.getPopup = () => ({ classList: { contains: () => false } });
@@ -183,7 +183,7 @@ test('other courses: their own internships at 50%, their own career roles at 60%
 test('recommendations appear in My Learning and on the Internships page', async () => {
   const s0 = await loadSite();
   const s = await learner({ 6: firstN(s0.w, 6, 55) });
-  s.w.LC = 6; s.w.location.hash = '#learn'; await sleep(80);
+  s.w.LC = 6; s.w.location.hash = '#learn'; await sleep(80); s.w.sdOpen(s.w.LC || +Object.keys(s.w.myE())[0]); await sleep(20); // opens the course from the student dashboard
   assert.match(text(s.w.$('pgcard').querySelector('.rec')), /SOC Analyst Intern.*Next unlock: Reach 60%/);
   s.w.location.hash = '#internship'; await sleep(80);
   assert.match(text(s.w.$('internship').querySelector('.ip-status')), /Cyber Security Essentials · \d+% complete.*SOC Analyst/);
@@ -195,7 +195,7 @@ test('chatbot answers "my progress" and "which internships am I eligible for" fr
   const s0 = await loadSite();
   // templates (used when the AI is off or fails)
   const t = await learner({ 1: firstN(s0.w, 1, 55) }, {}, { chatApi: '' });
-  t.w.LC = 1; t.w.location.hash = '#learn'; await sleep(60);
+  t.w.LC = 1; t.w.location.hash = '#learn'; await sleep(60); t.w.sdOpen(t.w.LC || +Object.keys(t.w.myE())[0]); await sleep(20); // opens the course from the student dashboard
   t.open(); await sleep(30);
   await t.ask('What is my progress?');
   assert.match(t.lastText(), /IT Network System Administrator: \d+% complete .*Next milestone: 60%/);
@@ -205,7 +205,7 @@ test('chatbot answers "my progress" and "which internships am I eligible for" fr
   assert.equal(t.calls.length, 0);
   // live AI: the same learner data goes to the AI
   const s = await learner({ 1: firstN(s0.w, 1, 55) });
-  s.w.LC = 1; s.w.location.hash = '#learn'; await sleep(60);
+  s.w.LC = 1; s.w.location.hash = '#learn'; await sleep(60); s.w.sdOpen(s.w.LC || +Object.keys(s.w.myE())[0]); await sleep(20); // opens the course from the student dashboard
   s.open(); await sleep(30);
   await s.ask('Can you explain how OSPF works compared to RIP in detail?');
   const u = s.calls.at(-1).body.user;
@@ -234,7 +234,7 @@ test('visitors asking about progress are asked to log in', async () => {
 
 test('finishing a module shows a small "Module completed" toast, not an eligibility popup', async () => {
   const s = await learner({ 1: [] });
-  s.w.location.hash = '#learn'; await sleep(60);
+  s.w.location.hash = '#learn'; await sleep(60); s.w.sdOpen(s.w.LC || +Object.keys(s.w.myE())[0]); await sleep(20); // opens the course from the student dashboard
   const seen = popups(s.w);
   const m1 = s.w.mods(s.w.cf(1)).find((m) => m.mi === 0).ls.map((l) => l.id);
   for (const id of lessonIds(s.w, 1)) { s.w.LC = 1; s.w.mark(id, true); if (m1.every((x) => s.w.enr()[EMAIL][1].done.includes(x))) break; }

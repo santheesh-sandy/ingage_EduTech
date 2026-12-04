@@ -6,6 +6,9 @@
  * - With Supabase on, requests also go to the table public.payment_requests (see supabase/migrations/*_qr_payments.sql),
  *   so staff can approve them from any device; the learner's course opens on their next sign-in / page load.
  * - The QR image is drawn with qrcodejs from cdnjs; if it cannot load, the UPI ID and an "open UPI app" link still work.
+ * - Or use your own QR picture (e.g. the one from your bank / GPay for Business): set CFG.upi.qr to its path, e.g.
+ *   '/assets/pay-qr.png'. Then the learner scans that picture and types the amount shown.
+ * - Admin → QR payments is the verification sheet: filter, search, approve / reject and "Export to Excel".
  */
 (function (w) {
   'use strict';
@@ -17,7 +20,9 @@
   function mine(e) { return all()[e || me()] || {}; }
   function put(e, ci, r) { var a = all(); a[e] = a[e] || {}; a[e][ci] = r; w.sv(K, a); }
   function cfg() { return (w.CFG && w.CFG.upi) || {}; }
-  function qrOn() { return /^[\w.\-]{2,}@[A-Za-z][\w]{1,}$/.test(String(cfg().id || '').trim()); }
+  function hasId() { return /^[\w.\-]{2,}@[A-Za-z][\w]{1,}$/.test(String(cfg().id || '').trim()); }
+  function qrImg() { var p = String(cfg().qr || '').trim(); return p ? (w.hubImg ? w.hubImg(p) : p) : ''; }
+  function qrOn() { return hasId() || !!qrImg(); }
   function rs(n) { return '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function upiLink(amt, c) {
     var u = cfg();
@@ -27,7 +32,7 @@
   function cloud() { return w.CLOUD || {}; }
   function sbReady() { return !!(w.sbOn && w.sbOn() && w.sbGet); }
 
-  w.qrOn = qrOn;
+  w.qrOn = qrOn; w.qrPic = qrImg;
   w.qrPendN = function () { var n = 0, a = all(); Object.keys(a).forEach(function (e) { Object.keys(a[e] || {}).forEach(function (ci) { if (a[e][ci].st == 'pend') n++; }); }); return n; };
 
   /* ---------- styles ---------- */
@@ -45,11 +50,14 @@
   /* ---------- checkout: QR box ---------- */
   w.qrBox = function (T, c) {
     if (!qrOn()) return '<div class="card" style="margin:0 0 10px"><b>🔧 QR payment is being set up</b><p class="meta" style="margin:6px 0 0">Please choose another payment method, or ' + WA + ' to pay.</p></div>';
-    var id = w.esc(String(cfg().id).trim());
-    return '<div class="qrw"><div class="qrc" id="qrbox" role="img" aria-label="UPI QR code for ' + rs(T) + '">Loading QR…</div>' +
-      '<div class="qri"><b>Scan &amp; pay ' + rs(T) + '</b><ol><li>Open GPay, PhonePe, Paytm or any UPI app.</li><li>Scan this QR. The amount ' + rs(T) + ' is filled in.</li><li>After paying, copy the 12-digit UTR / UPI reference number.</li><li>Paste it below and submit.</li></ol>' +
-      '<div class="qrid"><span class="meta">UPI ID</span><code>' + id + '</code><button type="button" class="btn o qrb" onclick="qrCopy()">Copy</button></div>' +
-      '<a class="btn o qrb" href="' + w.esc(upiLink(T, c)) + '">📱 On your phone? Open UPI app</a></div></div>' +
+    var id = hasId() ? w.esc(String(cfg().id).trim()) : '', pic = qrImg();
+    var box = pic ? '<div class="qrc" id="qrbox"><img src="' + w.esc(pic) + '" alt="UPI QR code to pay ingage EduTech" onerror="this.parentNode.innerHTML=\'QR picture could not load.<br>WhatsApp 99416 56492 to pay.\'"></div>' :
+      '<div class="qrc" id="qrbox" role="img" aria-label="UPI QR code for ' + rs(T) + '">Loading QR…</div>';
+    var amt = pic ? '<li>Scan this QR and enter the amount <b>' + rs(T) + '</b>.</li>' : '<li>Scan this QR. The amount ' + rs(T) + ' is filled in.</li>';
+    return '<div class="qrw">' + box +
+      '<div class="qri"><b>Scan &amp; pay ' + rs(T) + '</b><ol><li>Open GPay, PhonePe, Paytm or any UPI app.</li>' + amt + '<li>After paying, copy the 12-digit UTR / UPI reference number.</li><li>Paste it below and submit.</li></ol>' +
+      (id ? '<div class="qrid"><span class="meta">UPI ID</span><code>' + id + '</code><button type="button" class="btn o qrb" onclick="qrCopy()">Copy</button></div>' +
+      '<a class="btn o qrb" href="' + w.esc(upiLink(T, c)) + '">📱 On your phone? Open UPI app</a>' : '') + '</div></div>' +
       '<label>UPI transaction ID (UTR)</label><input id="pq" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="12-digit UTR, e.g. 412345678901">' +
       '<p class="meta" style="font-size:12px;margin:6px 0 0">Your course opens after our team confirms the payment, usually within a few working hours.</p>';
   };
@@ -59,7 +67,7 @@
     try { w.navigator.clipboard.writeText(id).then(ok, function () {}); } catch (e) { /* clipboard blocked */ }
   };
   w.qrDraw = function () {
-    var el = w.$('qrbox'); if (!el || !qrOn()) return;
+    var el = w.$('qrbox'); if (!el || !hasId() || qrImg()) return;
     var c = w.cf(w.CK); if (!c) return;
     var text = upiLink(w.due(c), c);
     var fallback = function () { if (w.$('qrbox')) w.$('qrbox').innerHTML = 'QR could not load.<br>Pay to the UPI ID shown here.'; };
@@ -124,6 +132,16 @@
     w.sv('sf_enr', en);
   }
   w.QRROWS = [];
+  var QV = { f: 'all', q: '' };
+  w.qrFilter = function (f) { QV.f = f; w.adRender(); };
+  w.qrSearch = function (v) { QV.q = String(v || ''); clearTimeout(QV.t); QV.t = setTimeout(function () { w.adRender(); var e = w.$('qrq'); if (e) { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } }, 250); };
+  function sheetRows() { var a = all(), rows = []; Object.keys(a).forEach(function (e) { Object.keys(a[e] || {}).forEach(function (ci) { rows.push({ e: e, ci: +ci, r: a[e][ci] }); }); }); return rows; }
+  var LAB = { pend: 'Pending', ok: 'Approved', rej: 'Rejected' };
+  w.qrExport = function () {
+    var rows = [['Submitted', 'Name', 'Email', 'Phone', 'Course', 'Amount (INR)', 'List price', 'Coupon', 'UTR', 'Status', 'Decided', 'City', 'State', 'GSTIN']];
+    sheetRows().forEach(function (x) { var r = x.r, b = r.bill || {}, c = w.cf(x.ci); rows.push([r.date || '', b.name || '', x.e, b.phone || '', c ? c.t : (r.t || ''), r.amt, r.list || '', r.cp || '', "'" + r.utr, LAB[r.st] || r.st, r.dt || '', b.city || '', b.state || '', b.gstin || '']); });
+    w.csvDl('qr-payments-' + new Date().toISOString().slice(0, 10) + '.csv', rows);
+  };
   w.qrDecide = function (k, ok) {
     var row = w.QRROWS[k]; if (!row) return;
     var go = function () {
@@ -154,13 +172,19 @@
 
   /* ---------- admin tab ---------- */
   w.qrAdmin = function () {
-    var a = all(), rows = [];
-    Object.keys(a).forEach(function (e) { Object.keys(a[e] || {}).forEach(function (ci) { rows.push({ e: e, ci: +ci, r: a[e][ci] }); }); });
+    var every = sheetRows(), n = { all: every.length, pend: 0, ok: 0, rej: 0 }, q = QV.q.trim().toLowerCase();
+    every.forEach(function (x) { n[x.r.st] = (n[x.r.st] || 0) + 1; });
+    var rows = every.filter(function (x) {
+      if (QV.f != 'all' && x.r.st != QV.f) return false;
+      if (!q) return true; var b = x.r.bill || {}, c = w.cf(x.ci);
+      return [x.e, b.name, b.phone, x.r.utr, c ? c.t : x.r.t].join(' ').toLowerCase().indexOf(q) >= 0;
+    });
+    var tot = 0; every.forEach(function (x) { if (x.r.st == 'ok') tot += +x.r.amt || 0; });
     var ord = { pend: 0, rej: 1, ok: 2 };
     rows.sort(function (x, y) { return (ord[x.r.st] - ord[y.r.st]) || ((y.r.ts || 0) - (x.r.ts || 0)); });
     w.QRROWS = rows;
     var lab = { pend: 'Pending', ok: 'Approved', rej: 'Rejected' }, notes = '';
-    if (!qrOn()) notes += '<p class="meta" style="margin:8px 0">🔧 Learners do not see the QR yet: add your UPI ID in <code>CFG.upi.id</code> in index.html (e.g. <code>ingage@okicici</code>).</p>';
+    if (!qrOn()) notes += '<p class="meta" style="margin:8px 0">🔧 Learners do not see the QR yet: add your QR picture in <code>CFG.upi.qr</code> (e.g. <code>/assets/pay-qr.png</code>) or your UPI ID in <code>CFG.upi.id</code> in index.html.</p>';
     if (sbReady() && !cloud().staff) notes += '<p class="meta" style="margin:8px 0">ℹ️ You are using the local admin login, so you only see payments made in this browser. Sign in with a staff account to see and approve learners\' payments from the server.</p>';
     var tr = rows.map(function (x, k) {
       var r = x.r, b = r.bill || {}, c = w.cf(x.ci);
@@ -169,9 +193,14 @@
         '<td><span class="qst ' + r.st + '">' + (lab[r.st] || r.st) + '</span>' + (r.dt ? '<div class="meta" style="font-size:12px">' + w.esc(r.dt) + '</div>' : '') + '</td>' +
         '<td style="white-space:nowrap">' + (r.st == 'pend' ? '<button class="btn qrb" onclick="qrDecide(' + k + ',1)">Approve</button> <button class="btn o qrb" onclick="qrDecide(' + k + ',0)">Reject</button>' : '') + '</td></tr>';
     });
-    return '<div class="card"><div class="jb"><b>QR payments</b><span class="meta">Match each UTR and amount with your bank or UPI app before you approve.</span></div>' + notes +
+    var chip = function (f, t) { return '<button type="button" class="chip' + (QV.f == f ? ' on' : '') + '" onclick="qrFilter(\'' + f + '\')">' + t + ' (' + (n[f] || 0) + ')</button>'; };
+    var bar = '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0">' + chip('all', 'All') + chip('pend', '⏳ Pending') + chip('ok', '✓ Approved') + chip('rej', '✕ Rejected') +
+      '<input id="qrq" placeholder="Search name, email, phone, UTR…" value="' + w.esc(QV.q) + '" oninput="qrSearch(this.value)" style="flex:1;min-width:200px;margin:0">' +
+      '<button type="button" class="btn o qrb" onclick="qrExport()"' + (every.length ? '' : ' disabled') + '>⬇ Export to Excel</button></div>' +
+      '<p class="meta" style="margin:0 0 6px">Approved total: <b>' + rs(tot) + '</b></p>';
+    return '<div class="card"><div class="jb"><b>QR payments – verification sheet</b><span class="meta">Match each UTR and amount with your bank or UPI app before you approve.</span></div>' + notes + bar +
       '<div class="tw"><table style="width:100%"><thead><tr><th align="left">Learner</th><th align="left">Course</th><th align="left">Amount</th><th align="left">UTR</th><th align="left">Submitted</th><th align="left">Status</th><th></th></tr></thead><tbody>' +
-      (tr.length ? tr.join('') : '<tr><td colspan="7" class="meta">No QR payments yet.</td></tr>') + '</tbody></table></div></div>';
+      (tr.length ? tr.join('') : '<tr><td colspan="7" class="meta">' + (every.length ? 'No payments match.' : 'No QR payments yet.') + '</td></tr>') + '</tbody></table></div></div>';
   };
 
   /* ---------- Supabase: payment_requests ---------- */

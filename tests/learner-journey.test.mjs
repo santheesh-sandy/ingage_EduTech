@@ -44,7 +44,7 @@ test('a chosen capstone shows only its modules, as a tree ending with the projec
   assert.match(ms.at(-1).t, /^Capstone project: Windows domain/);
   assert.equal(ms.at(-1).ls.length, 3);
   assert.ok(s.w.nTot(1) < s.w.modsAll(s.w.cf(1)).reduce((n, m) => n + m.ls.length, 0), 'fewer lessons than the full course');
-  s.w.LC = 1; s.w.location.hash = '#learn'; await sleep(80);
+  s.w.LC = 1; s.w.location.hash = '#learn'; await sleep(80); s.w.sdOpen(s.w.LC || +Object.keys(s.w.myE())[0]); await sleep(20); // opens the course from the student dashboard
   const lw = s.w.$('lw');
   assert.match(text(lw.querySelector('.cap-head')), /Capstone project.*Windows domain for a growing company.*Change/);
   assert.equal(lw.querySelectorAll('.us details.ud').length, ms.length, 'sidebar lists only the path');
@@ -56,7 +56,7 @@ test('a chosen capstone shows only its modules, as a tree ending with the projec
 
 test('the capstone is chosen in My Learning only: learners without one are asked there, and the choice is saved', async () => {
   const s = await learner({});
-  s.w.LC = 1; s.w.location.hash = '#learn'; await sleep(80);
+  s.w.LC = 1; s.w.location.hash = '#learn'; await sleep(80); s.w.sdOpen(s.w.LC || +Object.keys(s.w.myE())[0]); await sleep(20); // opens the course from the student dashboard
   assert.match(text(s.w.$('lw').querySelector('.cap-ask')), /Choose your capstone project/);
   s.w.capModal(1, 'change'); await sleep(10);
   s.w.capSel(1, 'linux'); await sleep(10);
@@ -157,7 +157,7 @@ async function failTest(opts) {
   s.w.Element.prototype.scrollIntoView = () => {};
   const m1 = s.w.mods(s.w.cf(1)).find((m) => m.mi === 0), q = m1.ls.find((l) => l.qz);
   setDone(s, ids(s.w).slice(0, ids(s.w).indexOf(q.id)));
-  s.w.LC = 1; s.w.LS = q.id; s.w.location.hash = '#learn'; await sleep(80);
+  s.w.LC = 1; s.w.LS = q.id; s.w.location.hash = '#learn'; await sleep(80); s.w.sdOpen(s.w.LC || +Object.keys(s.w.myE())[0]); await sleep(20); // opens the course from the student dashboard
   const set = s.w.lqSet(q.id);
   set.forEach((x, k) => { const pick = k == 0 ? x[2] : (x[2] + 1) % x[1].length; s.w.document.querySelector(`input[name=lq${k}][value="${pick}"]`).checked = true; });
   s.w.lqSubmit(q.id); await sleep(900);
@@ -251,7 +251,7 @@ test('career steps unlock at 30% resume, 50% internships, 60% jobs, 80% placemen
 
 test('course completion pop-up leads to the certificate', async () => {
   const s = await learner({});
-  s.w.location.hash = '#learn'; await sleep(60);
+  s.w.location.hash = '#learn'; await sleep(60); s.w.sdOpen(s.w.LC || +Object.keys(s.w.myE())[0]); await sleep(20); // opens the course from the student dashboard
   const seen = [];
   s.w.Swal.fire = (o) => { seen.push(o); return Promise.resolve({ isConfirmed: o.title == 'Course complete! 🎓' }); };
   for (const id of ids(s.w)) { s.w.LC = 1; s.w.mark(id, true); }
