@@ -28,7 +28,7 @@
     registration: { tab: 'hreg', label: '📝 Registrations', title: 'Registration queue', sub: 'Intake from the registration form and the WordPress landing pages',
       st: [['pending', 'Pending'], ['verified', 'Verified'], ['invited', 'Invited'], ['password', 'Password created'], ['rejected', 'Rejected']],
       f: [['name', 'Full name', 1], ['email', 'Email', 1, 'email'], ['phone', 'Phone', 1, 'tel'], ['course', 'Purchased course', 1, 'course'], ['comp', 'Complimentary course', 0, 'course'],
-        ['package', 'Package'], ['amount', 'Amount paid (₹)', 0, 'number'], ['txn', 'Transaction ID'], ['college', 'College'], ['city', 'City'], ['note', 'Notes', 0, 'area']] },
+        ['package', 'Package'], ['amount', 'Amount paid (₹)', 0, 'number'], ['payee', 'Payee name (account holder)'], ['paid', 'Fee paid date', 0, 'date'], ['txn', 'Transaction ID'], ['utr', 'UTR No'], ['receipt', 'Receipt proof (link)'], ['college', 'College'], ['city', 'City'], ['note', 'Notes', 0, 'area']] },
     college: { tab: 'hcol', label: '🏫 College registrations', title: 'College Registrations', sub: 'InGage Career Launch Programme',
       st: [['pending', 'New'], ['contacted', 'Contacted'], ['scheduled', 'Webinar scheduled'], ['done', 'Done']],
       f: [['college', 'College', 1], ['location', 'Location'], ['rep', 'Representative', 1], ['designation', 'Designation'], ['email', 'Email', 1, 'email'], ['phone', 'Phone', 0, 'tel'],
@@ -297,8 +297,21 @@
   }
   var btn = function (t, on, cls) { return '<button type="button" class="btn' + (cls ? ' ' + cls : '') + '" onclick="' + on + '">' + t + '</button>'; };
   var chip = function (t, on, act) { return '<span class="chip' + (act ? ' on' : '') + '" onclick="' + on + '">' + t + '</span>'; };
+  // Google Sheet with the form answers and Drive receipts (CFG.sheet.view)
+  function sheetBtn(k) {
+    var s = (w.CFG && w.CFG.sheet) || {}, u = String(s.view || ''), c = (w.CFG && w.CFG.crt) || {}, ca = String(c.admin || '');
+    var crt = /^https:\/\//.test(ca) && ['college', 'readiness'].indexOf(k) > -1 ? '<a class="btn o" href="' + esc(ca) + '" target="_blank" rel="noopener" title="College registrations and Career Readiness answers are also sent to the Career Hub admin">🏢 Career Hub admin ↗</a>' : '';
+    if (!/^https:\/\/docs\.google\.com\//.test(u) || ['registration', 'college', 'readiness'].indexOf(k) < 0) return crt;
+    return crt + '<a class="btn o" href="' + esc(u) + '" target="_blank" rel="noopener">📊 Google Sheet</a>';
+  }
+  // was this answer also sent to the Career Hub (CRT) backend?
+  function crtTag(x) {
+    if (!x || !x.crt) return '';
+    var ok = x.crt == 'Sent';
+    return '<span class="hbp" title="' + esc(x.crt) + '" style="background:' + (ok ? '#e7f6d6;color:#2f6a0c' : '#fff1e0;color:#9a4b00') + '">' + (ok ? '✓ In Career Hub' : '⚠ Not in Career Hub') + '</span>';
+  }
   function tools(k, extra) {
-    return '<div class="hbt"><div><h3 style="margin:0">' + esc(K[k].title) + '</h3><p class="meta" style="margin:4px 0 0">' + esc(K[k].sub) + '</p></div><div class="hba">' + (extra || '') +
+    return '<div class="hbt"><div><h3 style="margin:0">' + esc(K[k].title) + '</h3><p class="meta" style="margin:4px 0 0">' + esc(K[k].sub) + '</p></div><div class="hba">' + (extra || '') + sheetBtn(k) +
       btn('➕ Add', "hubEdit('" + k + "')") + '<label class="btn o" style="cursor:pointer">⬆ Import Excel / CSV<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="hubImport(\'' + k + '\',this)"></label>' +
       btn('⬇ Export', "hubExport('" + k + "')", 'o') + btn('↻', 'hubReload()', 'o') + '</div></div>';
   }
@@ -328,15 +341,16 @@
         else act = (r.status == 'pending' || r.status == 'rejected' ? btn('Verify payment', "hubSet('" + r.id + "','verified')", 'hbsm') : '') +
           (r.status == 'verified' ? btn('Mark invited', "hubSet('" + r.id + "','invited')", 'o hbsm') : '') + (r.status == 'invited' ? btn('Password created', "hubSet('" + r.id + "','password')", 'o hbsm') : '') +
           (r.status == 'pending' ? btn('Reject', "hubSet('" + r.id + "','rejected')", 'o hbsm') : '') + btn('Edit', "hubEdit('registration','" + r.id + "')", 'o hbsm') + btn('Delete', "hubDel('" + r.id + "')", 'hbsm hbdel');
-        var pay = [x.package, x.amount !== '' && x.amount != null ? '₹' + (+x.amount || x.amount).toLocaleString('en-IN') : '', x.txn ? 'Transaction ID: ' + x.txn : ''].filter(Boolean).join(' · ');
-        return '<tr><td><input type="checkbox" aria-label="Select"' + (V.sel[r.id] ? ' checked' : '') + ' onchange="hubSel(\'' + r.id + '\',this.checked)"></td><td><b>' + esc(x.name || '—') + '</b><div class="meta">' + esc(x.email || '') + '</div><div class="meta">' + esc(x.phone || '') + '</div></td><td>' + esc(x.course || '—') + '</td><td>' + esc(x.comp || '—') + '</td><td>' + fmtDate(r.created_at) + '</td><td>' + pill(k, r.status) + '</td><td><div class="hbact">' + act + '</div>' + (pay ? '<div class="meta" style="margin-top:6px;text-align:right">' + esc(pay) + '</div>' : '') + '</td></tr>';
+        var pay = [x.package, x.amount !== '' && x.amount != null ? '₹' + (+x.amount || x.amount).toLocaleString('en-IN') : '', x.payee ? 'Paid by ' + x.payee : '', x.paid ? 'on ' + x.paid : '', x.txn ? 'Txn: ' + x.txn : '', x.utr ? 'UTR: ' + x.utr : ''].filter(Boolean).join(' · ');
+        var rc = /^(https:|data:)/.test(String(x.receipt || '')) ? '<a class="lk" href="' + esc(x.receipt) + '" target="_blank" rel="noopener">🧾 Receipt</a>' : x.receiptName ? '<span class="meta">🧾 ' + esc(x.receiptName) + '</span>' : '';
+        return '<tr><td><input type="checkbox" aria-label="Select"' + (V.sel[r.id] ? ' checked' : '') + ' onchange="hubSel(\'' + r.id + '\',this.checked)"></td><td><b>' + esc(x.name || '—') + '</b><div class="meta">' + esc(x.email || '') + '</div><div class="meta">' + esc(x.phone || '') + '</div></td><td>' + esc(x.course || '—') + '</td><td>' + esc(x.comp || '—') + '</td><td>' + fmtDate(r.created_at) + '</td><td>' + pill(k, r.status) + '</td><td><div class="hbact">' + act + '</div>' + (pay || rc ? '<div class="meta" style="margin-top:6px;text-align:right">' + esc(pay) + (rc ? ' ' + rc : '') + '</div>' : '') + '</td></tr>';
       }), del ? 'Nothing deleted.' : 'No registrations here yet. New ones from the registration form appear as Pending.');
     },
     college: function () {
       var k = 'college', rs = list(k);
       return tools(k) + search(k, rs.length, 'Search college, location, contact or email…') + table(['College', 'Representative', 'Contact', 'Departments', 'Year', 'Students', 'Webinar date', 'Submitted', 'Status', ''], rs.map(function (r) {
         var x = r.data;
-        return '<tr><td><b>' + esc(x.college || '—') + '</b><div class="meta">' + esc(x.location || '') + '</div></td><td>' + esc(x.rep || '—') + '<div class="meta">' + esc(x.designation || '') + '</div></td><td>' + (x.email ? '<a class="lk" href="mailto:' + esc(x.email) + '">' + esc(x.email) + '</a>' : '') + '<div class="meta">' + esc(x.phone || '') + '</div></td><td>' + esc(x.departments || '—') + '</td><td>' + esc(x.year || '—') + '</td><td style="text-align:right">' + esc(x.students || '—') + '</td><td>' + (x.webinar ? fmtDate(x.webinar) : '—') + '</td><td>' + fmtDate(r.created_at, 1) + '</td><td>' + pill(k, r.status) + '</td><td><div class="hbact">' + ed(k, r) + '</div></td></tr>';
+        return '<tr><td><b>' + esc(x.college || '—') + '</b><div class="meta">' + esc(x.location || '') + '</div></td><td>' + esc(x.rep || '—') + '<div class="meta">' + esc(x.designation || '') + '</div></td><td>' + (x.email ? '<a class="lk" href="mailto:' + esc(x.email) + '">' + esc(x.email) + '</a>' : '') + '<div class="meta">' + esc(x.phone || '') + '</div></td><td>' + esc(x.departments || '—') + '</td><td>' + esc(x.year || '—') + '</td><td style="text-align:right">' + esc(x.students || '—') + '</td><td>' + (x.webinar ? fmtDate(x.webinar) : '—') + '</td><td>' + fmtDate(r.created_at, 1) + '</td><td>' + pill(k, r.status) + (x.crt ? '<div style="margin-top:4px">' + crtTag(x) + '</div>' : '') + '</td><td><div class="hbact">' + ed(k, r) + '</div></td></tr>';
       }), 'No college registrations yet.');
     },
     student: function () {
@@ -375,7 +389,7 @@
       var k = 'readiness', rs = list(k), main = ['name', 'email', 'phone', 'domain', 'score', 'total'];
       return tools(k) + search(k, rs.length, 'Search name, email or domain…') + '<div class="hbcr">' + (rs.map(function (r) {
         var x = r.data, op = V.open[r.id], more = Object.keys(x).filter(function (f) { return main.indexOf(f) < 0 && x[f] !== '' && x[f] != null; });
-        return '<div class="card hbcri"><div class="hbcrh" onclick="hubToggle(\'' + r.id + '\')" role="button" tabindex="0"><div><b>' + esc(x.name || '—') + '</b><div class="meta">' + esc([x.email, x.phone].filter(Boolean).join(' · ')) + '</div></div><div>' + esc(x.domain || '—') + '</div><div class="hbsc"><b>' + esc(x.score == null || x.score === '' ? '—' : x.score) + '</b>/' + esc(x.total || 125) + '</div><div class="meta">' + fmtDate(r.created_at, 1) + '</div><div>' + (op ? '▴' : '▾') + '</div></div>' +
+        return '<div class="card hbcri"><div class="hbcrh" onclick="hubToggle(\'' + r.id + '\')" role="button" tabindex="0"><div><b>' + esc(x.name || '—') + '</b><div class="meta">' + esc([x.email, x.phone].filter(Boolean).join(' · ')) + '</div></div><div>' + esc(x.domain || '—') + '</div><div class="hbsc"><b>' + esc(x.score == null || x.score === '' ? '—' : x.score) + '</b>/' + esc(x.total || 125) + '</div><div class="meta">' + fmtDate(r.created_at, 1) + (x.crt ? '<div style="margin-top:4px">' + crtTag(x) + '</div>' : '') + '</div><div>' + (op ? '▴' : '▾') + '</div></div>' +
           (op ? '<div class="hbcrd">' + (more.length ? more.map(function (f) { var v = x[f]; return '<div class="hbkv"><span>' + esc(f) + '</span><b>' + esc(typeof v == 'object' ? JSON.stringify(v) : v) + '</b></div>'; }).join('') : '<p class="meta">No answers stored for this response.</p>') + '<div class="hbact" style="margin-top:10px">' + pill(k, r.status) + (r.status != 'reviewed' ? btn('Mark reviewed', "hubSet('" + r.id + "','reviewed')", 'o hbsm') : '') + ed(k, r) + '</div></div>' : '') + '</div>';
       }).join('') || '<p class="meta">No responses yet.</p>') + '</div>';
     }
@@ -400,6 +414,9 @@
       '.ads .chip{display:block;width:100%;text-align:left;border:0;border-radius:10px;padding:9px 12px;background:none;font-weight:600;color:#1f2d44;white-space:normal}.ads .chip:hover{background:#f1f6e8}.ads .chip.on{background:#e6f2d4;color:#3d6b0e}' +
       '.rgqr{display:flex;gap:14px;align-items:center;margin:14px 0 4px;padding:12px;border:1px solid #e3e8ef;border-radius:14px;background:#fafcf6}.rgqr img{width:150px;height:150px;object-fit:contain;background:#fff;border-radius:10px;flex:none}@media(max-width:520px){.rgqr{flex-direction:column;align-items:flex-start}}' +
       '.adm{min-width:0}' +
+      '.adgp{margin:0 0 6px}.adgp.shut .adgb{display:none!important}.adg{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:10px 10px;border:0;border-radius:10px;background:none;cursor:pointer;font:800 11.5px Inter,sans-serif;letter-spacing:.1em;color:#55606e;text-align:left}' +
+      '.adg:hover{background:#f4f6f9}.adgi{font-size:15px;letter-spacing:0}.adgl{flex:1}.adgn{font-size:11px;letter-spacing:0;padding:1px 7px;border-radius:999px;background:#eef1f5;color:#55606e}.adgc{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.adgp.shut .adgc{transform:rotate(-90deg)}' +
+      '.ads .adgb{margin:2px 0 6px 12px!important;padding:0 0 0 10px!important;border-left:1px solid #e3e8ef!important;border-top:0!important}' +
       '@media(max-width:900px){.adl{grid-template-columns:1fr}.ads{position:static;max-height:none}.ads .xo,.ads .hbrow{flex-direction:row;flex-wrap:wrap;gap:6px}.ads .chip{width:auto;background:#f4f6f9}}' +
       '@media(max-width:700px){.hbcrh{grid-template-columns:1fr auto}.hbcrh>div:nth-child(2),.hbcrh>div:nth-child(4){grid-column:1/-1}.hbact{justify-content:flex-start}}';
     d.head.appendChild(s);
@@ -427,6 +444,16 @@
       layout(b);
     };
     nw.__hub = 1; w.adRender = nw;
+    // safety net: if other code redraws Admin with an older renderer (no sidebar / Career Hub), draw it again
+    if (w.MutationObserver && $('adb') && !$('adb').__hubmo) {
+      var tries = [];
+      $('adb').__hubmo = new w.MutationObserver(function () {
+        var b = $('adb'); if (!b || (location.hash || '') != '#admin' || b.querySelector(':scope > .adl') || !b.querySelector(':scope > .xo')) return;
+        var now = Date.now(); tries = tries.filter(function (t) { return now - t < 2000; }); if (tries.length >= 3) return; tries.push(now);
+        setTimeout(function () { if (!b.querySelector(':scope > .adl')) w.adRender(); }, 0);
+      });
+      $('adb').__hubmo.observe($('adb'), { childList: true });
+    }
   }
   /* admin layout: a left menu (Learning tabs, then Career Hub) and the page on the right */
   function layout(b) {
@@ -436,18 +463,38 @@
     g.className = 'adl'; side.className = 'ads'; main.className = 'adm';
     Array.prototype.slice.call(b.childNodes).forEach(function (n) { if (n === bar || n === row) return; main.appendChild(n); });
     if (w.dashTop) side.insertAdjacentHTML('beforeend', w.dashTop('a'));
-    if (bar) { side.insertAdjacentHTML('beforeend', '<b class="adsh">LEARNING</b>'); bar.removeAttribute('style'); side.appendChild(bar); }
-    if (row) side.appendChild(row);
+    var group = function (key, icon, label, list) {
+      var box = d.createElement('div'); box.className = 'adgp'; box.setAttribute('data-g', key);
+      box.innerHTML = '<button type="button" class="adg" aria-expanded="true" aria-controls="adg_' + key + '" onclick="hubGrp(\'' + key + '\')"><span class="adgi" aria-hidden="true">' + icon + '</span><span class="adgl">' + label + '</span><span class="adgn"></span><svg class="adgc" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
+      list.id = 'adg_' + key; list.classList.add('adgb'); box.appendChild(list); side.appendChild(box);
+    };
+    if (bar) { bar.removeAttribute('style'); group('learn', '📘', 'LEARNING', bar); }
+    if (row) { var hb = row.querySelector(':scope > b'); if (hb) hb.remove(); group('hub', '💼', 'CAREER HUB', row); }
     if (w.dashBottom) side.insertAdjacentHTML('beforeend', '<div class="dsp"></div>' + w.dashBottom());
     g.appendChild(side); g.appendChild(main); b.appendChild(g);
+    grpApply();
   }
+  /* sidebar groups open and close like an accordion; the group of the open page starts open */
+  var GRP = {};
+  function grpApply() {
+    Array.prototype.forEach.call(d.querySelectorAll('.ads .adgp'), function (box) {
+      var k = box.getAttribute('data-g'), list = box.querySelector('.adgb'), act = !!(list && list.querySelector('.chip.on'));
+      var open = GRP[k] == null ? act : GRP[k];
+      box.classList.toggle('shut', !open); box.classList.toggle('act', act);
+      var bt = box.querySelector('.adg'); if (bt) bt.setAttribute('aria-expanded', String(open));
+      var n = list ? list.querySelectorAll('.chip').length : 0, cn = box.querySelector('.adgn'); if (cn) cn.textContent = n;
+    });
+  }
+  w.hubGrp = function (k) {
+    var box = d.querySelector('.ads .adgp[data-g="' + k + '"]'); if (!box) return;
+    GRP[k] = box.classList.contains('shut'); grpApply();
+  };
   function adminOn() { d.body.classList.toggle('adm-on', (location.hash || '') == '#admin'); if (w.dashSync) w.dashSync(); }
   w.addEventListener('hashchange', adminOn);
   w.hubResetView = function () { V.q = ''; V.sel = {}; V.open = {}; };
   hook();
 
   /* ---------- All courses: the InGage + Google programs as course cards (chip "InGage + Google") ---------- */
-  var GCAT = 'InGage + Google';
   function gCards(list, cls) {
     var site = /ingageedutech\.com$|^localhost$|^127\./.test(location.hostname) ? '' : 'https://www.ingageedutech.com';
     return list.map(function (p) {
@@ -464,25 +511,14 @@
   w.hubCards = gCards;
   function addGoogle() {
     var ch = $('chips'), cl = $('cl'); if (!ch || !cl || !w.hubPrograms) return;
-    if (!ch.querySelector('.gchip')) ch.insertAdjacentHTML('beforeend', '<span class="chip gchip' + (w.dep == GCAT ? ' on' : '') + '" onclick="dep=\'' + GCAT + '\';render()">' + GCAT + '</span>');
     // a count on every category tab, like the website's course tabs
-    var gN = (PROG || SEED).length, V = w.cxVis ? w.cxVis() : [];
+    var V = w.cxVis ? w.cxVis() : [];
     Array.prototype.forEach.call(ch.querySelectorAll('.chip'), function (e) {
       if (e.querySelector('.cn')) return;
-      var n = e.textContent, k = e.classList.contains('gchip') ? gN : n == 'All' ? V.length + gN : V.filter(function (c) { return w.catOf && w.catOf(c) == n; }).length;
+      var n = e.textContent, k = n == 'All' ? V.length : V.filter(function (c) { return w.catOf && w.catOf(c) == n; }).length;
       e.insertAdjacentHTML('beforeend', '<span class="cn">' + k + '</span>');
     });
-    if (w.dep != 'All' && w.dep != GCAT) return;
-    var dep = w.dep, q = String(($('q') || {}).value || '').toLowerCase();
-    w.hubPrograms(function (L) {
-      if (w.dep != dep || !$('cl')) return;
-      var list = L.filter(function (p) { return (p.title + ' ' + (p.desc || '') + ' ' + (p.category || '')).toLowerCase().indexOf(q) > -1; });
-      var box = $('cl');
-      Array.prototype.slice.call(box.querySelectorAll('.gcard')).forEach(function (e) { e.remove(); });
-      if (dep == GCAT) box.innerHTML = list.length ? '' : '<p class="meta">No courses match your search.</p>';
-      else if (list.length) { var e = box.querySelector(':scope > p.meta'); if (e) e.remove(); }
-      box.insertAdjacentHTML('beforeend', gCards(list));
-    });
+    // InGage + Google programs have their own page on the website (/google-courses), not this list
   }
   function hookList() {
     if (typeof w.render != 'function' || w.render.__g) return;
@@ -498,33 +534,72 @@
     if ($('register')) return;
     var host = $('courses') && $('courses').parentNode; if (!host) return;
     var s = d.createElement('section'); s.className = 'v'; s.id = 'register';
-    s.innerHTML = '<div class="w" style="max-width:760px"><div class="fbar"></div><h2>Register for a <em>program</em></h2><p class="sub">Fill in your details and payment reference. Our team verifies the payment and sends your login.</p><div class="card" id="rgf"></div></div>';
+    s.innerHTML = '<div class="w fxw"><p class="fxo">Fee payment</p><h2>Course fee <em>payment details</em></h2><p class="sub">Paid the course fee? Fill in the payment details and upload the receipt. Our team verifies it and sends your login.</p><div class="card fxcard" id="rgf"></div></div>';
     host.insertBefore(s, $('courses').nextSibling);
+  }
+  // every course a student can pay for: InGage + Google programs and InGage courses
+  function payCourses() {
+    var g = courseNames(), c = [];
+    try { c = (w.cxVis ? w.cxVis() : []).filter(function (x) { return !x.soon; }).map(function (x) { return String(x.t); }); } catch (e) { /* not ready */ }
+    return { g: g, c: c.filter(function (t) { return g.indexOf(t) < 0; }) };
   }
   function regForm(msg) {
     var f = $('rgf'); if (!f) return;
     var u = w.US || {}, pre = w.HUB_PRE || (/[?&]course=([^&#]+)/.exec(location.search) || [])[1]; w.HUB_PRE = '';
-    var cs = courseNames(), inp = function (id, lab, type, val, req) { return '<label for="' + id + '">' + lab + (req ? ' *' : '') + '</label><input id="' + id + '" type="' + type + '" value="' + esc(val || '') + '"' + (req ? ' required' : '') + '>'; };
-    var sel = function (id, lab, req, val) { return '<label for="' + id + '">' + lab + (req ? ' *' : '') + '</label><select id="' + id + '"><option value="">Select…</option>' + cs.map(function (c) { return '<option' + (c == val ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select>'; };
-    f.innerHTML = (msg || '') + inp('rg_n', 'Full name', 'text', u.name, 1) + inp('rg_e', 'Email', 'email', u.email, 1) + inp('rg_p', 'Phone', 'tel', '', 1) + sel('rg_c', 'Course you purchased', 1, pre ? decodeURIComponent(String(pre).replace(/\+/g, ' ')) : '') + sel('rg_cp', 'Complimentary course', 0) +
-      (w.qrPic && w.qrPic() ? '<div class="rgqr"><img src="' + esc(w.qrPic()) + '" alt="UPI QR code to pay ingage EduTech" onerror="this.parentNode.style.display=\'none\'"><div><b>Scan &amp; pay</b><p class="meta" style="margin:6px 0 0">Scan this QR in GPay, PhonePe, Paytm or any UPI app and pay the course fee. Then enter the amount and the 12-digit UTR / transaction ID below. Our team verifies it and creates your student account.</p></div></div>' : '') +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div>' + inp('rg_a', 'Amount paid (₹)', 'number', '') + '</div><div>' + inp('rg_t', 'Transaction ID', 'text', '') + '</div></div>' + inp('rg_co', 'College', 'text', '') + inp('rg_ci', 'City', 'text', '') +
-      '<br><button class="btn" type="button" onclick="hubRegister(this)">Submit registration →</button><p class="meta" style="margin:10px 0 0">We use these details only to verify your payment and create your account.</p>';
+    pre = pre ? decodeURIComponent(String(pre).replace(/\+/g, ' ')) : '';
+    var n = 0, q = function (id, lab, inner, help) { n++; return '<div class="fxq"><label for="' + id + '"><span class="fxn">' + n + '</span>' + lab + ' <i>*</i></label>' + (help ? '<p class="fxh">' + help + '</p>' : '') + inner + '</div>'; };
+    var inp = function (id, type, val, ph, extra) { return '<input id="' + id + '" type="' + type + '" value="' + esc(val || '') + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + (extra || '') + '>'; };
+    var P = payCourses(), opt = function (t) { return '<option' + (t == pre ? ' selected' : '') + '>' + esc(t) + '</option>'; };
+    var sel = '<select id="rg_c"><option value="">Select the course…</option>' + (P.g.length ? '<optgroup label="InGage + Google courses">' + P.g.map(opt).join('') + '</optgroup>' : '') + (P.c.length ? '<optgroup label="InGage courses">' + P.c.map(opt).join('') + '</optgroup>' : '') + '</select>';
+    f.innerHTML = (msg || '') +
+      (w.qrPic && w.qrPic() ? '<div class="rgqr"><img src="' + esc(w.qrPic()) + '" alt="UPI QR code to pay ingage EduTech" onerror="this.parentNode.style.display=\'none\'"><div><b>Scan &amp; pay</b><p class="meta" style="margin:6px 0 0">Scan this QR in GPay, PhonePe, Paytm or any UPI app and pay the course fee. Then fill in the details below and upload the payment screenshot.</p></div></div>' : '') +
+      '<p class="fxreq"><i>*</i> marks a required question.</p>' +
+      q('rg_n', 'Student Name', inp('rg_n', 'text', u.name, 'Full name', ' autocomplete="name"')) +
+      q('rg_p', 'Student Phone Number', inp('rg_p', 'tel', '', '+91 98765 43210', ' autocomplete="tel"')) +
+      q('rg_co', 'College Name', inp('rg_co', 'text', '', 'Your college')) +
+      q('rg_c', 'Course Name', sel) +
+      q('rg_a', 'Paid Amount (₹)', inp('rg_a', 'number', '', 'e.g. 999', ' min="0" step="1" inputmode="numeric"')) +
+      q('rg_pn', 'Payee Name (Paid Account Holder Name)', inp('rg_pn', 'text', '', 'Name on the bank / UPI account that paid')) +
+      q('rg_d', 'Fee Paid Date', inp('rg_d', 'date', new Date().toISOString().slice(0, 10), '', ' max="' + new Date().toISOString().slice(0, 10) + '"')) +
+      q('rg_t', 'Transaction ID', inp('rg_t', 'text', '', 'From your payment app or bank')) +
+      q('rg_u', 'UTR No', inp('rg_u', 'text', '', '12-digit UTR / UPI reference', ' inputmode="numeric" maxlength="22"')) +
+      q('rg_e', 'E-Mail ID', inp('rg_e', 'email', u.email, 'name@email.com', ' autocomplete="email"')) +
+      q('rg_f', 'Receipt Proof (Screenshot)', '<label class="fxfile"><input id="rg_f" type="file" accept="image/*,application/pdf" onchange="hubFileName(this)"><span id="rg_fn">📎 Choose a screenshot or PDF (max 5 MB)</span></label>', 'Upload the payment screenshot showing the amount, date and UTR.') +
+      '<button class="btn fxsub" type="button" onclick="hubRegister(this)">Submit payment details →</button><p class="meta" style="margin:10px 0 0">We use these details only to verify your payment and create your account.</p>';
   }
+  w.hubFileName = function (el) { var f = el.files && el.files[0], s = $('rg_fn'); if (s) s.textContent = f ? '📎 ' + f.name + ' · ' + Math.max(1, Math.round(f.size / 1024)) + ' KB' : '📎 Choose a screenshot or PDF (max 5 MB)'; };
+  // save one form answer as a Career Hub record (Supabase, or this browser without it)
+  w.hubSave = function (kind, data, cb) {
+    var row = { id: uid(), kind: kind, status: 'pending', deleted: false, data: data };
+    if (sb()) w.sbGet(function (c) {
+      c.from(T).insert({ id: row.id, kind: kind, status: 'pending', deleted: false, data: data }).then(function (r) { cb(r.error ? r.error.message : null); }, function () { cb('No connection. Please try again.'); });
+    });
+    else { var all = local(); row.created_at = nowIso(); all.unshift(row); saveLocal(all); cb(null); }
+  };
   w.hubRegister = function (b) {
     var v = function (i) { return String(($(i) || {}).value || '').trim(); };
-    var data = { name: v('rg_n'), email: v('rg_e'), phone: v('rg_p'), course: v('rg_c'), comp: v('rg_cp'), amount: v('rg_a') ? +v('rg_a') : '', txn: v('rg_t'), college: v('rg_co'), city: v('rg_ci'), source: 'Portal form' };
-    var bad = !data.name ? 'your name' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email) ? 'a valid email' : !/^[+\d][\d\s-]{7,}$/.test(data.phone) ? 'a valid phone number' : !data.course ? 'the course' : '';
+    var fe = $('rg_f'), file = fe && fe.files && fe.files[0];
+    var data = { name: v('rg_n'), phone: v('rg_p'), college: v('rg_co'), course: v('rg_c'), amount: v('rg_a') === '' ? '' : +v('rg_a'), payee: v('rg_pn'), paid: v('rg_d'), txn: v('rg_t'), utr: v('rg_u').replace(/\s/g, ''), email: v('rg_e'), source: 'Fee payment form' };
+    var bad = !data.name ? 'the student name' : !/^[+\d][\d\s-]{7,}$/.test(data.phone) ? 'a valid phone number' : !data.college ? 'the college name' : !data.course ? 'the course' :
+      !(data.amount > 0) ? 'the paid amount' : !data.payee ? 'the payee name' : !data.paid ? 'the fee paid date' : !data.txn ? 'the transaction ID' : !/^[A-Za-z0-9]{6,22}$/.test(data.utr) ? 'a valid UTR number' :
+      !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email) ? 'a valid email' : !file ? 'the receipt screenshot' : file.size > 5 * 1024 * 1024 ? 'a receipt of 5 MB or smaller' : '';
     if (bad) return w.sw({ icon: 'warning', title: 'Please enter ' + bad, confirmButtonText: 'OK' });
-    b.disabled = true; b.textContent = 'Submitting…';
-    var ok = function () { regForm('<div class="hbbulk" style="background:#e7f6d6">✅ Thank you, <b>' + esc(data.name) + '</b>! Your registration for <b>' + esc(data.course) + '</b> is received. We will verify the payment and email your login.</div>'); w.scrollTo(0, 0); };
-    var row = { id: uid(), kind: 'registration', status: 'pending', deleted: false, data: data };
-    if (sb()) w.sbGet(function (c) {
-      c.from(T).insert({ id: row.id, kind: row.kind, status: row.status, deleted: false, data: data }).then(function (r) {
-        if (r.error) { b.disabled = false; b.textContent = 'Submit registration →'; w.sw({ icon: 'error', title: 'Could not submit', text: 'Please try again, or contact us on WhatsApp. (' + r.error.message + ')' }); } else ok();
-      }, function () { b.disabled = false; b.textContent = 'Submit registration →'; w.sw({ icon: 'error', title: 'No connection', text: 'Please try again.' }); });
-    });
-    else { var all = local(); row.created_at = nowIso(); all.unshift(row); saveLocal(all); ok(); }
+    data.receiptName = file.name;
+    var reset = function () { b.disabled = false; b.textContent = 'Submit payment details →'; };
+    var err = function (m) { reset(); w.sw({ icon: 'error', title: 'Could not submit', text: m + ' You can also WhatsApp the details to 99416 56492.' }); };
+    b.disabled = true; b.textContent = 'Uploading…';
+    var save = function () {
+      b.textContent = 'Saving…';
+      w.hubSave('registration', data, function (e) {
+        if (e) return err(e);
+        regForm('<div class="hbbulk" style="background:#e7f6d6">✅ Thank you, <b>' + esc(data.name) + '</b>! Your payment details for <b>' + esc(data.course) + '</b> are received. We will verify the payment and email your login.</div>');
+        w.scrollTo(0, 0);
+      });
+    };
+    // with the Google Sheet set up (CFG.sheet.url), the receipt goes to Google Drive and a row to the sheet
+    if (w.sheetOn && w.sheetOn()) w.sheetSend('payment', data, file, function (e, res) { if (e) return err(e); data.receipt = (res && res.fileUrl) || ''; save(); });
+    else if (!sb() && w.fileRead && file.size <= 1024 * 1024) w.fileRead(file, function (e, f) { if (!e && f) data.receipt = 'data:' + f.type + ';base64,' + f.data; save(); });
+    else save();
   };
 
   /* ---------- active programs for learners (Explore) ---------- */

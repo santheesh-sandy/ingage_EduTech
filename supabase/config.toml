@@ -4,3 +4,8 @@
 # checks signed-in learners' tokens (Supabase Auth), allows only ALLOWED_ORIGINS, and applies a shared
 # per-user / per-IP rate limit (Postgres function public.chat_hit).
 verify_jwt = false
+
+[functions.crt-forward]
+# The website's College registration and Career Readiness forms call this with the publishable key; it forwards
+# them to the Career Hub (CRT) backend. Only ALLOWED_ORIGINS may call it, with a per-IP rate limit.
+verify_jwt = false

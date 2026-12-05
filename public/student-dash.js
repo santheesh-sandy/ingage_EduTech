@@ -2,7 +2,7 @@
  * Signed-in learners get their own dashboard with four tabs:
  *   My courses  – the courses they paid for / enrolled in, with progress; opening one shows the lesson player
  *   Explore     – InGage courses (by category) and InGage + Google programs (Admin → Career Hub → Courses)
- *   Career Hub  – jobs & internships for their courses, Career Readiness Challenge, Career Hub
+ *   Resume builder, Internships & jobs, Placement preparation, Certification, Alumni community (career tools)
  *   Profile     – name, phone, college, city, student ID, enrolled courses and payment receipts
  * The lesson player itself is unchanged (renderLearn in index.html).
  */
@@ -11,16 +11,15 @@
   var d = w.document, $ = function (i) { return d.getElementById(i); };
   var esc = function (v) { return w.esc(v); };
   var SD = { tab: 'mine', play: false, force: false, last: '', cat: 'All', stu: undefined };
-  var HUB = 'https://portal.ingageedutech.com';
 
   function enrolled() { var e = w.myE ? w.myE() : {}; return Object.keys(e).filter(function (k) { return w.cf(k); }); }
   function pct(ci) { var e = w.myE()[ci], t = w.nTot(ci) || 1; return Math.min(100, Math.round(w.dnCnt(e, ci) / t * 100)); }
 
   function bar() {
-    var n = enrolled().length, T = [['mine', '📚 My courses' + (n ? ' (' + n + ')' : '')], ['explore', '🧭 Explore'], ['hub', '💼 Career Hub'], ['profile', '👤 Profile']];
+    var n = enrolled().length, T = [['LEARNING'], ['mine', '📚 My courses' + (n ? ' (' + n + ')' : '')], ['explore', '🧭 Explore'], ['CAREER'], ['resume', '📄 Resume builder'], ['jobs', '💼 Internships & jobs'], ['prep', '🎯 Placement preparation'], ['cert', '🎓 Certification'], ['alumni', '🤝 Alumni community'], ['ACCOUNT'], ['profile', '👤 Profile']];
     var nm = String((w.US && w.US.name) || '').split(' ')[0] || 'there';
     return '<div class="sdh"><div><h2 style="margin:0">Hi, ' + esc(nm) + ' 👋</h2><p class="meta" style="margin:4px 0 0">Your student dashboard</p></div></div>' +
-      '<div class="sdt" role="tablist">' + T.map(function (t) { var on = SD.tab == t[0] && !(t[0] == 'mine' && SD.play && false); return '<button type="button" role="tab" aria-selected="' + on + '" class="' + (on ? 'on' : '') + '" onclick="sdTab(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') + '</div>';
+      '<div class="sdt" role="tablist">' + T.map(function (t) { if (t.length == 1) return '<span class="sdgh" role="presentation">' + t[0] + '</span>'; var on = SD.tab == t[0] && !(t[0] == 'mine' && SD.play && false); return '<button type="button" role="tab" aria-selected="' + on + '" class="' + (on ? 'on' : '') + '" onclick="sdTab(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') + '</div>';
   }
 
   /* ---------- My courses ---------- */
@@ -61,15 +60,56 @@
   w.sdReg = function (i) { var p = SD.P && SD.P[i]; w.HUB_PRE = p ? p.title : ''; w.nav('register'); };
   w.sdCat = function (c) { SD.cat = c; draw(); };
 
-  /* ---------- Career Hub ---------- */
-  function hub() {
-    var ids = enrolled(), jobs = ids.map(function (k) { var c = w.cf(k), h = w.careerAside ? w.careerAside(c, { mi: null }) : ''; return h ? '<div class="card"><b class="meta" style="display:block;margin-bottom:4px">' + esc(c.t) + '</b>' + h + '</div>' : ''; }).join('');
-    var tile = function (e, t, s, act) { return '<div class="card sdtile">' + '<div style="font-size:30px">' + e + '</div><h3>' + t + '</h3><p class="meta">' + s + '</p>' + act + '</div>'; };
-    return '<div class="grid g3">' +
-      tile('💼', 'Internships & jobs', 'Openings from our hiring partners. Apply with one click.', $('internship') ? '<button class="btn" type="button" onclick="nav(\'internship\')">See openings →</button>' : '<a class="btn" target="_blank" rel="noopener" href="' + HUB + '">See openings ↗</a>') +
-      tile('🎯', 'Career Readiness Challenge', 'Check how job-ready you are and get your score out of 125.', '<a class="btn o" target="_blank" rel="noopener" href="' + HUB + '/career-readiness">Take the challenge ↗</a>') +
-      tile('🚀', 'Career Hub', 'Hackathons, live sessions, announcements and more.', '<a class="btn o" target="_blank" rel="noopener" href="' + HUB + '">Open Career Hub ↗</a>') + '</div>' +
-      (jobs ? '<h3 class="sds" style="margin-top:30px">Roles your courses prepare you for</h3><div class="grid g2">' + jobs + '</div>' : '<p class="meta" style="margin-top:20px">Enroll in a course to see the roles it prepares you for.</p>');
+  /* ---------- Career tools (reuse the "After the course" tools from index.html inside the dashboard) ---------- */
+  var intro = function (t, s) { return '<div class="sdi"><h3>' + t + '</h3><p class="meta">' + s + '</p></div>'; };
+  var safe = function (fn) { try { return typeof w[fn] == 'function' ? w[fn]() : ''; } catch (e) { return '<p class="meta">This section could not load. Please refresh the page.</p>'; } };
+  // each career tool opens at the same course milestone as the "Career steps" page (learner-journey.js STAGE)
+  function gate(tab) {
+    if (!enrolled().length) return '<div class="card sde"><div style="font-size:40px">🔒</div><h3>Enroll in a course first</h3><p class="meta">Career tools open as you progress through a course.</p><button class="btn" type="button" onclick="sdTab(\'explore\')">Explore courses →</button></div>';
+    var ci = w.ccId(), P = pct(ci), n = w.stageNeed ? w.stageNeed(tab) : 0;
+    if (P >= n) return '';
+    return '<div class="card sdcr sdlock"><div class="sdcri">🔒</div><div class="sdcrb"><b>Unlocks at ' + n + '% progress</b><span class="meta">You are at <b>' + P + '%</b> in ' + esc(w.cf(ci).t) + '. Keep learning to open this step.</span><div class="prog" style="margin-top:8px"><i style="width:' + Math.round(P / n * 100) + '%"></i></div></div><button class="btn" type="button" onclick="sdOpen(' + ci + ')">Continue learning →</button></div>';
+  }
+  var sub = function () { if (!enrolled().length) return ''; var ci = w.ccId(); return '<p class="sdfor">Based on <b>' + esc(w.cf(ci).t) + '</b> · ' + pct(ci) + '% complete</p>'; };
+  function resume() {
+    return intro('Resume builder', 'Build an ATS-friendly resume from your course. The preview updates as you type; download it as a PDF.') + sub() + (gate('resume') || safe('nxResume'));
+  }
+  function jobs() {
+    var ids = enrolled(), roles = ids.map(function (k) { var c = w.cf(k), h = w.careerAside ? w.careerAside(c, { mi: null }) : ''; return h ? '<div class="card"><b class="meta" style="display:block;margin-bottom:4px">' + esc(c.t) + '</b>' + h + '</div>' : ''; }).join('');
+    return intro('Internships & jobs', 'Internships and entry-level roles from our hiring partners. Apply, then build a resume for the role.') + sub() +
+      '<div class="sdban"><div><b>🎯 Career Readiness Challenge</b><span class="meta">Know where you stand before you apply: score out of 125 and a 90-day plan.</span></div><button class="btn" type="button" onclick="nav(\'career-readiness\')">Take the challenge →</button></div>' +
+      (gate('jobs') || safe('nxJobs')) + (roles ? '<h3 class="sds" style="margin-top:30px">Roles your courses prepare you for</h3><div class="grid g2">' + roles + '</div>' : '');
+  }
+  var APT = [['Quantitative', 'Percentages, ratios, time & work, profit & loss, averages'], ['Logical reasoning', 'Series, coding-decoding, blood relations, puzzles'], ['Verbal ability', 'Reading comprehension, sentence correction, vocabulary'], ['Data interpretation', 'Tables, bar and pie charts, caselets']];
+  function prep() {
+    var g = gate('prep'), body = '';
+    if (!g) { try { body = w.prepHtml ? w.prepHtml(w.ccId()) : ''; } catch (e) { body = '<p class="meta">This section could not load. Please refresh the page.</p>'; } }
+    return intro('Placement preparation', 'Checklist, interview questions for your course, a mock interview with a mentor and aptitude practice.') + sub() + (g || body) +
+      '<div class="card" style="margin-top:20px"><h3 style="margin-top:0">🧮 Aptitude practice (20 minutes a day)</h3>' + APT.map(function (a) { return '<div class="hbkv"><b>' + a[0] + '</b><span class="meta" style="text-align:right">' + a[1] + '</span></div>'; }).join('') + '</div>';
+  }
+  function cert() {
+    if (SD.cert && w.finOf && w.finOf(SD.cert)) {
+      return '<button type="button" class="lk sdback" onclick="sdCert(0)">← All certificates</button>' + intro('Certificate – ' + esc(w.cf(SD.cert).t), 'Download it as a PDF, add it to LinkedIn or share the certificate ID.') + safe('nxCert');
+    }
+    var ids = enrolled();
+    var list = ids.map(function (k) {
+      var c = w.cf(k), p = pct(k), fin = w.finOf ? w.finOf(k) : p >= 100, left = Math.max(0, w.nTot(k) - w.dnCnt(w.myE()[k], k));
+      return '<div class="card sdcr' + (fin ? ' ok' : '') + '"><div class="sdcri">' + (fin ? '🎓' : '🔒') + '</div><div class="sdcrb"><b>' + esc(c.t) + '</b><span class="meta">' + (fin ? 'Certificate ID ' + esc(w.certIdFor ? w.certIdFor(w.US.email, k) : '') : left + ' lesson' + (left == 1 ? '' : 's') + ' to go · ' + p + '% complete') + '</span>' + (fin ? '' : '<div class="prog" style="margin-top:8px"><i style="width:' + p + '%"></i></div>') + '</div>' +
+        (fin ? '<button class="btn" type="button" onclick="sdCert(' + k + ')">View certificate →</button>' : '<button class="btn o" type="button" onclick="sdOpen(' + k + ')">Continue learning →</button>') + '</div>';
+    }).join('');
+    return intro('Certification', 'Complete every lesson of a course to unlock its professional certificate. Then earn a global certification.') +
+      (list || '<div class="card sde"><div style="font-size:40px">🎓</div><h3>No certificates yet</h3><p class="meta">Enroll in a course and complete it to get your certificate.</p><button class="btn" type="button" onclick="sdTab(\'explore\')">Explore courses →</button></div>') +
+      '<h3 class="sds" style="margin-top:30px">Global certifications</h3><p class="meta" style="margin:-4px 0 12px">Google-certified programs with InGage training and career support.</p><div class="grid g3" id="sdgp"><p class="meta">Loading programs…</p></div>';
+  }
+  w.sdCert = function (k) { SD.cert = k || 0; if (k) w.LC = k; draw(); w.scrollTo(0, 0); };
+  function alumni() {
+    return intro('Alumni community', 'Connect with InGage graduates for referrals, project ideas and career advice. Opens when you complete a course.') + sub() + (gate('alumni') || safe('nxAlumni'));
+  }
+  var TABMAP = { jobs: 'jobs', cert: 'cert', resume: 'resume', alumni: 'alumni', prep: 'prep' };
+  // the tools' own buttons ("Next: …", Apply, Join, Post) refresh the dashboard instead of leaving it
+  function wrapTools() {
+    var nv = w.nav; if (typeof nv == 'function' && !nv.__sd) { var n2 = function (h) { if (h == 'next' && location.hash == '#learn' && w.US && SD.tab != 'mine') { SD.cert = 0; return w.sdTab(TABMAP[w.NT] || 'jobs'); } return nv.apply(this, arguments); }; n2.__sd = 1; w.nav = n2; }
+    var nr = w.nxRender; if (typeof nr == 'function' && !nr.__sd) { var r2 = function () { if (location.hash == '#learn' && w.US && TABMAP[SD.tab]) return draw(); return nr.apply(this, arguments); }; r2.__sd = 1; w.nxRender = r2; }
   }
 
   /* ---------- Profile ---------- */
@@ -97,7 +137,7 @@
   /* ---------- drawing ---------- */
   var orig = null;
   function snap() { return [w.LC, w.LS, w.LTAB].join('|'); }
-  function draw() { try { draw0(); } finally { SD.snap = snap(); } }
+  function draw() { try { draw0(); } finally { SD.snap = snap(); if (w.dashTopBar) w.dashTopBar(); } }
   function side() { return '<aside class="sda">' + (w.dashTop ? w.dashTop('s') : '') + bar() + '<div class="dsp"></div>' + (w.dashBottom ? w.dashBottom() : '') + '</aside>'; }
   function draw0() {
     var lw = $('lw'); if (!lw || !w.US) return;
@@ -111,11 +151,11 @@
       return;
     }
     if (w.vpStopAll) w.vpStopAll();
-    lw.innerHTML = '<div class="sdl">' + side() + '<div class="sdm"><div class="sdpanel">' + ({ mine: mine, explore: explore, hub: hub, profile: profile }[SD.tab] || mine)() + '</div></div></div>';
-    if (SD.tab == 'explore') programs();
+    lw.innerHTML = '<div class="sdl">' + side() + '<div class="sdm"><div class="sdpanel">' + ({ mine: mine, explore: explore, resume: resume, jobs: jobs, prep: prep, cert: cert, alumni: alumni, profile: profile }[SD.tab] || mine)() + '</div></div></div>';
+    if (SD.tab == 'explore' || (SD.tab == 'cert' && !SD.cert)) programs();
     if (SD.tab == 'profile' && SD.stu === undefined && w.hubMyStudent) w.hubMyStudent(function (s) { SD.stu = s || null; var e = $('sdcode'); if (e && s && s.code) e.textContent = 'Student ID: ' + s.code; });
   }
-  w.sdTab = function (t) { SD.tab = t; SD.play = false; draw(); w.scrollTo(0, 0); };
+  w.sdTab = function (t) { SD.tab = t; SD.play = false; SD.cert = 0; draw(); w.scrollTo(0, 0); };
   w.sdOpen = function (k) { w.LC = k; w.LS = null; SD.tab = 'mine'; SD.play = true; draw(); w.scrollTo(0, 0); };
 
   function css() {
@@ -128,13 +168,13 @@
       '.sdl{display:grid;grid-template-columns:240px minmax(0,1fr);gap:26px;align-items:start}.sda{position:sticky;top:84px;background:#fff;border:1px solid var(--ln,#e3e8ef);border-radius:16px;padding:16px 12px}.sda .sdh{flex-direction:column;align-items:flex-start;padding:0 6px 12px;border-bottom:1px solid var(--ln,#eef1f5)}.sda .sdh h2{font-size:19px}' +
       '.sda .sdt{flex-direction:column;flex-wrap:nowrap;border:0;margin:10px 0 0;gap:2px}.sda .sdt button{text-align:left;border:0;border-left:3px solid transparent;border-radius:10px;margin:0;padding:11px 12px}.sda .sdt button:hover{background:#f4f6f9}.sda .sdt button.on{background:#f1f6e8;border-left-color:var(--br,#7fae2e)}.sdm{min-width:0}' +
       '@media(max-width:900px){.sdl{grid-template-columns:1fr;gap:14px}.sda{position:static}.sda .sdt{flex-direction:row;flex-wrap:wrap}.sda .sdh{border:0;padding-bottom:0}}' +
-      '.sdpro{align-items:start}.hbsm{padding:6px 10px!important;font-size:13px!important}@media(max-width:640px){.sdt button{padding:10px 10px;font-size:14px}}';
+      '.sdfor{margin:-6px 0 16px;font-size:14px;color:#55606e}.sdlock{border-color:#e3e8ef}.sdi{margin:0 0 18px}.sdi h3{margin:0 0 4px;font-size:22px}.sdi .meta{margin:0}.sdban{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 20px;padding:16px 20px;border-radius:16px;background:#0f2340;color:#fff}.sdban b{display:block;margin-bottom:2px}.sdban .meta{color:#c9d5e5}.sdpp{padding:22px}.sdpph{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px}.sdpph span{font-weight:700;color:#3d6b0e}.sdck{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}.sdck li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #e3e8ef;border-radius:12px}.sdck li.on{background:#f3f9ea;border-color:#cfe5b0}.sdck label{display:flex;gap:12px;align-items:flex-start;margin:0;cursor:pointer;text-transform:none;letter-spacing:0;font-weight:400;flex:1}.sdck input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:#5f8f1a}.sdck b{display:block;color:#0f1f3d}.sdck small{display:block;color:#6b7686;font-size:13px;margin-top:2px}.sdck li.on b{text-decoration:line-through;text-decoration-color:#7fae2e}.sdq{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;color:#1f2d44}.sdcr{display:flex;align-items:center;gap:16px;margin:0 0 12px;padding:16px 18px}.sdcr.ok{border-color:#cfe5b0;background:#fbfdf7}.sdcri{font-size:28px;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:#f1f3f6;flex:none}.sdcr.ok .sdcri{background:#e7f6d6}.sdcrb{flex:1;min-width:0}.sdcrb b{display:block}@media(max-width:640px){.sdcr{flex-wrap:wrap}.sdck li{flex-wrap:wrap}}.sdpro{align-items:start}.hbsm{padding:6px 10px!important;font-size:13px!important}@media(max-width:640px){.sdt button{padding:10px 10px;font-size:14px}}';
     d.head.appendChild(s);
   }
 
   function hook() {
     if (typeof w.renderLearn != 'function' || w.renderLearn.__sd) return;
-    orig = w.renderLearn;
+    orig = w.renderLearn; wrapTools();
     var nw = function () {
       if (!w.US) return orig.apply(this, arguments);
       css();

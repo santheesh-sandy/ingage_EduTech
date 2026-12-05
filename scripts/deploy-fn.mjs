@@ -1,4 +1,4 @@
-// Deploy the "chat" Edge Function and its secrets to the Supabase project in .env.
+// Deploy the "chat" and "crt-forward" Edge Functions and their secrets to the Supabase project in .env.
 //   npm run deploy:fn            deploy code + secrets
 //   npm run deploy:fn -- --code  code only
 // Uploads ONLY the settings the function needs (never the access token or the whole .env).
@@ -22,6 +22,7 @@ const sb = (args) => {
 };
 
 sb(['functions', 'deploy', 'chat', '--no-verify-jwt', '--use-api']);
+sb(['functions', 'deploy', 'crt-forward', '--no-verify-jwt', '--use-api']); // College registration + Career Readiness → Career Hub
 if (process.argv.includes('--code')) process.exit(0);
 
 const secrets = {

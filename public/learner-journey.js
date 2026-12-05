@@ -449,6 +449,7 @@
   };
   var PREP_STEPS = [['cv', 'Resume reviewed by your mentor'], ['li', 'LinkedIn profile updated with your capstone'], ['ap', 'Aptitude practice (2 sets)'],
     ['mt', 'Technical mock interview'], ['mh', 'HR mock interview'], ['pf', 'Portfolio: capstone screenshots and report']];
+  w.prepHtml = function (ci) { return prepHtml(ci); };
   function prepHtml(ci) {
     var g = w.lmsG(), st = g.prep || {}, c = w.cf(ci), cp = capOf(c), Q = PREP[ci] || (w.PREP_Q || {})[ci] || (c.jr || []).slice(0, 4).map(function (r) { return ['Why do you want the ' + r + ' role?', 'Link your course skills and your capstone to the role.']; });
     // add the role questions too, so every course also practises "why this role"

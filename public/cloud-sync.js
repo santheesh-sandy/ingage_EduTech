@@ -271,7 +271,8 @@
           lms[e] = lms[e] || {}; (lms[e].doubts = lms[e].doubts || []).push(mapDoubt(d));
         });
         save('sf_lms', lms); save('sf_users', us);
-        _ad();
+        // redraw with the current admin renderer (it includes the Career Hub pages and the sidebar), not the one saved above
+        if ((location.hash || '') == '#admin') w.adRender();
         if (w.qrStaff) w.qrStaff(c); // QR payments waiting for approval
       });
     });
