@@ -1,0 +1,36 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "ingage-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "start"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "edutech-react",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "C:/Users/Ingage/Desktop/ingage-worktrack/New folder/Edutech/Edutech",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5180",
+        "--strictPort"
+      ],
+      "port": 5180
+    },
+    {
+      "name": "worktrack-fresh",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "C:/Users/Ingage/AppData/Local/Temp/claude/s/502894304099/scratchpad/run-fresh.js"
+      ],
+      "port": 3302
+    }
+  ]
+}
