@@ -1,0 +1,96 @@
+import { CheckCircle2, XCircle } from "lucide-react";
+import { COMPANY, PROGRAMS_PATH } from "../config/site";
+
+// Payment gateways append their own reference parameters to the return URL
+const REFERENCE_PARAMS = [
+  "razorpay_payment_id",
+  "payment_id",
+  "txnid",
+  "transaction_id",
+  "order_id",
+  "cf_order_id",
+  "reference",
+];
+
+function readPaymentParams() {
+  const params = new URLSearchParams(window.location.search);
+  const raw = REFERENCE_PARAMS.map((key) => params.get(key)).find(Boolean) || "";
+  // Only show plain reference IDs (never echo arbitrary text from the URL)
+  const reference = /^[A-Za-z0-9_\-.]{4,64}$/.test(raw) ? raw : "";
+  const gatewayStatus = (params.get("razorpay_payment_link_status") || params.get("status") || "").toLowerCase();
+  return { reference, gatewayStatus };
+}
+
+export default function PaymentStatus({ outcome = "success", onNavigate }) {
+  const { reference, gatewayStatus } = readPaymentParams();
+  // A gateway may send users to the success URL with a non-paid status (e.g. cancelled)
+  const failedStatuses = ["failed", "failure", "cancelled", "canceled", "expired"];
+  const isSuccess = outcome === "success" && !failedStatuses.includes(gatewayStatus);
+
+  const go = (e, path) => {
+    if (onNavigate) {
+      e.preventDefault();
+      onNavigate(path);
+    }
+  };
+
+  return (
+    <main className="page-status-screen">
+      <div className="container page-status-inner">
+        <div className={`payment-status-icon ${isSuccess ? "is-success" : "is-failed"}`} aria-hidden="true">
+          {isSuccess ? <CheckCircle2 size={56} /> : <XCircle size={56} />}
+        </div>
+
+        <h1 className="page-status-title">{isSuccess ? "Payment successful" : "Payment not completed"}</h1>
+
+        {isSuccess ? (
+          <p className="page-status-text">
+            Thank you! Your payment has been received. You will get a confirmation on your registered email or WhatsApp
+            within 24 hours, and your program access details within 48 hours.
+          </p>
+        ) : (
+          <p className="page-status-text">
+            Your payment was not completed or was cancelled. If money was debited from your account, it will be
+            reversed automatically by your bank or payment provider, usually within 5–7 working days.
+          </p>
+        )}
+
+        {reference && (
+          <p className="payment-status-reference">
+            Payment reference: <strong>{reference}</strong>
+            <br />
+            <span>Please keep this for your records.</span>
+          </p>
+        )}
+
+        <div className="page-status-actions">
+          {isSuccess ? (
+            <a href="/" className="btn btn-primary" onClick={(e) => go(e, "/")}>
+              Back to homepage
+            </a>
+          ) : (
+            <a href={PROGRAMS_PATH} className="btn btn-primary">
+              Try again
+            </a>
+          )}
+          <a href="/contact-us" className="btn btn-secondary" onClick={(e) => go(e, "/contact-us")}>
+            Contact support
+          </a>
+        </div>
+
+        <p className="payment-status-help">
+          Questions? Email <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> or call{" "}
+          <a href={`tel:${COMPANY.phone}`}>{COMPANY.phoneDisplay}</a>. See our{" "}
+          <a href="/cancellation-and-refund-policy" onClick={(e) => go(e, "/cancellation-and-refund-policy")}>
+            Cancellation &amp; Refund Policy
+          </a>{" "}
+          and{" "}
+          <a href="/shipping-and-delivery-policy" onClick={(e) => go(e, "/shipping-and-delivery-policy")}>
+            Shipping &amp; Delivery Policy
+          </a>
+          .
+        </p>
+      </div>
+    </main>
+  );
+}

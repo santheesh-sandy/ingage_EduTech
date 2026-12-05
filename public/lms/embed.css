@@ -1,0 +1,35 @@
+/* Learning portal inside the Courses page (see embed.js). The site's own header and footer surround it. */
+
+/* Why Us, About, Contact and Career are not part of the Courses page */
+html.emb a[href="#home"],
+html.emb a[href="#about"],
+html.emb a[href="#contact"],
+html.emb a[href="#next"],
+html.emb #nl2,
+html.emb #nlc,
+html.emb section#home,
+html.emb section#about,
+html.emb section#contact,
+html.emb section#next {
+  display: none !important;
+}
+
+/* one header: the portal bar is hidden; its menu and Log in / Log out are shown in the website header (embed.js) */
+html.emb body > header { display: none !important; }
+
+/* the website footer below replaces the portal footer */
+html.emb body > footer { display: none !important; }
+
+/* slides and videos show the original file: no name watermark over them (still view-only: no download / right-click) */
+html.emb .wm { display: none !important; }
+
+/* Courses page: no "Our Impact" numbers and no "Our Courses" grid on the landing page ("Explore Courses" opens the
+   full list with its categories) */
+html.emb #landing #im,
+html.emb #landing h2:has(+ p.sub + #im),
+html.emb #landing p.sub:has(+ #im) { display: none !important; }
+html.emb #landing #im + h2 { margin-top: 0 !important; }
+html.emb #landing #lg,
+html.emb #landing h2:has(+ p.sub + #lg),
+html.emb #landing p.sub:has(+ #lg) { display: none !important; }
+html.emb #landing #lg + h2 { margin-top: 0 !important; }
