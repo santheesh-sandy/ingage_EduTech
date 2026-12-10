@@ -1,11 +1,11 @@
 /* InGage EduTech – learning portal shown inside the Courses page (/courses).
  * The portal (public/lms/index.html, copied by `npm run sync-lms`) is the same app as skillingwithingage.com.
- * This file only adapts it to the Courses page; the portal's data, Supabase sync and admin features are unchanged.
+ * This file only adapts it to the Courses page; the portal's data, server sync and admin features are unchanged.
  *  1. Only the course parts are shown: landing, courses, course details, log in / sign up, My Learning, Admin,
  *     internships & jobs and the AI chatbot. About, Contact, Why Us and Career links are hidden and their pages
  *     open the landing page instead. The site's own header and footer (React) stay around it.
- *  2. Learners do not see email IDs, dates or timestamps (staff in Admin still do). The view-only watermark on
- *     videos and slides shows the learner's name instead of their email and the date.
+ *  2. Learners do not see email IDs, dates or timestamps (staff in Admin still do). Slides and videos show the
+ *     original file with no name watermark (embed.css); they stay view-only.
  *  3. Google / social sign-in cannot run inside a frame: it opens in the full window and comes back to /courses.
  *  4. The address bar follows the portal: /courses#learn, /courses#course-3 … can be bookmarked and shared.
  */
@@ -24,7 +24,14 @@
     var t0 = Date.now();
     (function wait() {
       var done = w.US && w.US.email, late = Date.now() - t0 > 9000;
-      if (done || late) w.location.replace(HOME + (done ? '#learn' : ''));
+      if (done || late) {
+        // signed up from a course page ("Sign Up to Continue"): back to Registration & payment with that course picked
+        if (done && w.REG_LAST != null) {
+          try { sessionStorage.setItem('lms-regn', w.REG_LAST); } catch (e) { /* storage blocked */ }
+          return w.location.replace('/fee-payment');
+        }
+        w.location.replace(HOME + (done ? '#learn' : ''));
+      }
       else setTimeout(wait, 250);
     })();
     return;
@@ -47,6 +54,22 @@
     if (a && offHash(a.getAttribute('href'))) { e.preventDefault(); w.location.hash = '#landing'; }
   }, true);
 
+  /* ---------- email links: always the live site ----------
+     A sign-in, sign-up or password email sent while the page runs elsewhere (localhost while testing, a preview
+     address) used that address as the return link. the backend only accepts addresses on its Redirect URLs list and
+     otherwise sends the learner to its Site URL (http://localhost:3000 by default), so the link "could not be reached".
+     Email links now use the live site's address; the path (/set-password, /lms/index.html …) stays the same. */
+  var LIVE = 'https://ingageedutech.com';
+  function live(u) {
+    try {
+      var x = new URL(u, w.location.href);
+      if (/(^|\.)ingageedutech\.com$/i.test(x.hostname) && x.protocol == 'https:') return x.href; // already the live site (www or not)
+      return LIVE + x.pathname + x.search + x.hash;
+    } catch (e) { return LIVE + '/'; }
+  }
+  w.lmsLiveLink = live;
+  if (typeof w.setPwLink == 'function') { var _pw = w.setPwLink; w.setPwLink = function () { return live(_pw.apply(this, arguments)); }; }
+
   /* ---------- 3. social sign-in in the full window ---------- */
   var _sbGet = w.sbGet;
   if (typeof _sbGet == 'function') w.sbGet = function (cb) {
@@ -59,6 +82,11 @@
           o.options = Object.assign({}, o.options, { skipBrowserRedirect: true, redirectTo: w.location.origin + '/lms/index.html?embedReturn=1' });
           return f(o).then(function (r) { if (r && r.data && r.data.url) w.top.location.href = r.data.url; return r; });
         };
+        // links in emails (confirm sign-up, reset password) always open the live site
+        var su = c.auth.signUp.bind(c.auth), rp = c.auth.resetPasswordForEmail.bind(c.auth), otp = c.auth.signInWithOtp.bind(c.auth);
+        c.auth.signUp = function (o) { o = o || {}; if (o.options && o.options.emailRedirectTo) o.options.emailRedirectTo = live(o.options.emailRedirectTo); return su(o); };
+        c.auth.resetPasswordForEmail = function (e, o) { o = o || {}; if (o.redirectTo) o.redirectTo = live(o.redirectTo); return rp(e, o); };
+        c.auth.signInWithOtp = function (o) { o = o || {}; if (o.options && o.options.emailRedirectTo) o.options.emailRedirectTo = live(o.options.emailRedirectTo); return otp(o); };
       }
       return cb(c);
     });
@@ -74,6 +102,34 @@
   }
   w.addEventListener('hashchange', syncUrl);
   syncUrl();
+
+  /* ---------- 5. one header: the site header shows the portal menu ---------- */
+  // The portal's own bar is hidden (embed.css). Its links (minus hidden pages), the Log in / Log out button and the
+  // current page are sent to the Courses page, whose header (Navbar.jsx) shows them and sends clicks back.
+  var sent = '';
+  function report() {
+    var hd = d.querySelector('body > header'), hb = d.getElementById('hb');
+    var links = Array.prototype.map.call(hd ? hd.querySelectorAll('nav a[href^="#"]') : [], function (a) {
+      return { href: a.getAttribute('href'), label: String(a.textContent || '').trim(), off: a.style.display == 'none' };
+    }).filter(function (l) { return !l.off && l.label && !offHash(l.href); }).map(function (l) { return { href: l.href, label: l.label }; });
+    var cs = [];
+    try { cs = (w.cxVis ? w.cxVis() : []).filter(function (c) { return !c.hid; }).map(function (c) { return { i: c.i, t: String(c.t), c: w.catOf ? w.catOf(c) : c.d, soon: !!c.soon }; }); } catch (e) { /* not ready */ }
+    var st = { type: 'lms-state', links: links, auth: hb ? String(hb.textContent || '').trim() : '', hash: w.location.hash || '#landing', courses: cs };
+    var k = JSON.stringify(st);
+    if (k === sent) return;
+    sent = k;
+    try { w.parent.postMessage(st, w.location.origin); } catch (e) { /* no parent */ }
+  }
+  var rq = 0;
+  function later() { if (!rq) rq = setTimeout(function () { rq = 0; report(); }, 60); }
+  w.addEventListener('hashchange', later);
+  w.addEventListener('load', later);
+  try {
+    var hdr = d.querySelector('body > header');
+    if (hdr) new MutationObserver(later).observe(hdr, { subtree: true, childList: true, attributes: true, characterData: true });
+  } catch (e) { /* no observer */ }
+  report();
+  setTimeout(later, 4000); // courses published from Admin arrive a little after load
 
   /* ---------- 2. no email IDs, dates or timestamps for learners ---------- */
   var EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
@@ -107,11 +163,6 @@
       EMAIL.lastIndex = 0; i.style.display = 'none';
       var l = i.previousElementSibling; if (l && l.tagName == 'LABEL') l.style.display = 'none';
     });
-    // view-only watermark: learner's name, no email or date
-    Array.prototype.forEach.call(root.querySelectorAll ? root.querySelectorAll('.wm span') : [], function (s) {
-      var nm = (w.US && String(w.US.name || '').trim()) || 'InGage learner';
-      if (s.textContent != nm) s.textContent = nm;
-    });
     // tooltips
     Array.prototype.forEach.call(root.querySelectorAll ? root.querySelectorAll('[title]') : [], function (e) {
       if (!skip(e)) { var v = clean(e.getAttribute('title')); if (v !== e.getAttribute('title')) e.setAttribute('title', v); }
@@ -125,7 +176,7 @@
       if (!student()) return;
       ms.forEach(function (m) {
         if (m.type == 'characterData') scrub(m.target);
-        else Array.prototype.forEach.call(m.addedNodes, function (n) { if (n.nodeType == 1 && n.classList && n.classList.contains('wm')) scrub(n.parentNode); else scrub(n); });
+        else Array.prototype.forEach.call(m.addedNodes, function (n) { scrub(n); });
       });
       if (!busy) { busy = true; setTimeout(run, 400); } // late text set by timers (counters, etc.)
     }).observe(d.body, { childList: true, subtree: true, characterData: true });

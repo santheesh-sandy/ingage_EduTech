@@ -102,6 +102,7 @@ export default function CoESetupModal({ isOpen, onClose, preselectedDomain = nul
     setIsSubmitting(true);
     try {
       const { via } = await submitForm({
+        type: "coe",
         subject: `CoE Blueprint Request – ${formData.institutionName}`,
         honeypot,
         fields: {

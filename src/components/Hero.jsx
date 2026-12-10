@@ -187,11 +187,12 @@ export default function Hero({ onNavigate }) {
   const searchInputRef = useRef(null);
 
   // Phones get a lighter 720p encode of the same background clip
-  const [videoSrc] = useState(() =>
-    typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches
-      ? "/videos/hero-background-mobile.mp4"
-      : "/videos/hero-background.mp4"
+  const [isSmallScreen] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches
   );
+  const videoSrc = isSmallScreen
+    ? "/videos/hero-background-mobile.mp4"
+    : "/videos/hero-background.mp4";
 
   // Hardware-accelerated 60fps parallax effect on scroll
   useEffect(() => {
@@ -351,7 +352,8 @@ export default function Hero({ onNavigate }) {
               type="text"
               id="hero-search-input"
               className="hero-search-input"
-              placeholder="Tell us what you're looking to learn..."
+              placeholder={isSmallScreen ? "What do you want to learn?" : "Tell us what you're looking to learn..."}
+              enterKeyHint="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onFocus={() => {

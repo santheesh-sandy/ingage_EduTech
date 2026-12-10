@@ -1,0 +1,94 @@
+# Push to main → the site goes live on GoDaddy.
+# Builds the site (npm run build → dist/, .htaccess included) and uploads it to the GoDaddy cPanel hosting over FTPS.
+# Only changed files are sent after the first run (the action keeps a small state file on the server).
+#
+# One-time setup — GitHub → this repository → Settings → Secrets and variables → Actions → New repository secret:
+#   FTP_SERVER     the FTP host from cPanel → FTP Accounts (e.g. ftp.ingageedutech.com or the server IP)
+#   FTP_USERNAME   an FTP account whose home folder is the site folder, e.g. deploy@ingageedutech.com
+#   FTP_PASSWORD   that account's password
+# Optional secrets:
+#   FTP_SERVER_DIR            folder on the server, ending in "/" (default: public_html/ — use "./" when the FTP account's
+#                             home already is public_html)
+#   VITE_API_URL              the InGage backend address (e.g. https://api.ingageedutech.com): website forms are saved
+#                             there and the learning portal (/courses) uses it for accounts, courses, videos, CCAvenue
+#   VITE_FORM_ENDPOINT, VITE_FORM_ACCESS_KEY, VITE_PROGRAM_PAYMENT_URL   the same values as a local .env (forms, payment)
+#
+# File permissions: FTP uploads get the server's default permissions (folders 755, files 644 on GoDaddy), which is what
+# Apache needs; files that are group/world-writable (775/777) would give "500 Internal Server Error".
+# Run it by hand: Actions → "Deploy to GoDaddy" → Run workflow.
+name: Deploy to GoDaddy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-godaddy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build the learning portal against the backend
+        run: |
+          if [ -z "$INGAGE_API_URL" ]; then echo "VITE_API_URL not set: keeping the committed public/lms (demo mode)"; exit 0; fi
+          node portal/scripts/build.mjs && node scripts/sync-lms.mjs
+        env:
+          INGAGE_API_URL: ${{ secrets.VITE_API_URL }}
+
+      - name: Build
+        run: npm run build
+        env:
+          VITE_API_URL: ${{ secrets.VITE_API_URL }}
+          VITE_FORM_ENDPOINT: ${{ secrets.VITE_FORM_ENDPOINT }}
+          VITE_FORM_ACCESS_KEY: ${{ secrets.VITE_FORM_ACCESS_KEY }}
+          VITE_PROGRAM_PAYMENT_URL: ${{ secrets.VITE_PROGRAM_PAYMENT_URL }}
+
+      - name: Check the build
+        run: |
+          test -f dist/index.html || { echo "dist/index.html missing"; exit 1; }
+          test -f dist/.htaccess || { echo "dist/.htaccess missing (public/.htaccess): links like /courses would 404"; exit 1; }
+          test -f dist/lms/index.html || { echo "dist/lms/index.html missing: the learning portal would not load"; exit 1; }
+          # folders 755, files 644 (what GoDaddy's Apache expects)
+          find dist -type d -exec chmod 755 {} +
+          find dist -type f -exec chmod 644 {} +
+
+      - name: Check the FTP secrets
+        env:
+          S: ${{ secrets.FTP_SERVER }}
+          U: ${{ secrets.FTP_USERNAME }}
+          P: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          if [ -z "$S" ] || [ -z "$U" ] || [ -z "$P" ]; then
+            echo "::error::Add the FTP_SERVER, FTP_USERNAME and FTP_PASSWORD secrets (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+
+      - name: Upload to GoDaddy
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./dist/
+          server-dir: ${{ secrets.FTP_SERVER_DIR || 'public_html/' }}
+          # never delete files on the server that are not in the build (uploads, cPanel files, .well-known …)
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**

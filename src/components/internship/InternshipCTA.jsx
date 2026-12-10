@@ -97,6 +97,7 @@ export default function InternshipCTA({ selectedTrack, onClearSelectedTrack }) {
     setIsSubmitting(true);
     try {
       const { via } = await submitForm({
+        type: "internship",
         subject: `Internship Application – ${formData.domain} – ${formData.fullName}`,
         honeypot,
         file: formData.resumeFile,

@@ -8,3 +8,6 @@
 main {
   flex: 1;
 }
+
+/* InGage + Google courses page (/google-courses): room for the fixed header */
+.google-courses-page { padding-top: 76px; }

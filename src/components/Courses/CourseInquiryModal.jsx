@@ -49,6 +49,7 @@ export default function CourseInquiryModal({ course, isOpen, onClose }) {
     setIsSubmitting(true);
     try {
       const { via } = await submitForm({
+        type: "course_enquiry",
         subject: `Course Enquiry – ${course.title}`,
         honeypot,
         fields: {

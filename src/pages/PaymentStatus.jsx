@@ -1,13 +1,13 @@
 import { CheckCircle2, XCircle } from "lucide-react";
 import { COMPANY, PROGRAMS_PATH } from "../config/site";
 
-// Payment gateways append their own reference parameters to the return URL
+// The InGage backend sends CCAvenue payments back here with ?order_id=…&kind=course|registration[&course=<id>]
+// (other gateways' payment links append their own reference parameters)
 const REFERENCE_PARAMS = [
-  "razorpay_payment_id",
+  "order_id",
   "payment_id",
   "txnid",
   "transaction_id",
-  "order_id",
   "cf_order_id",
   "reference",
 ];
@@ -17,12 +17,14 @@ function readPaymentParams() {
   const raw = REFERENCE_PARAMS.map((key) => params.get(key)).find(Boolean) || "";
   // Only show plain reference IDs (never echo arbitrary text from the URL)
   const reference = /^[A-Za-z0-9_\-.]{4,64}$/.test(raw) ? raw : "";
-  const gatewayStatus = (params.get("razorpay_payment_link_status") || params.get("status") || "").toLowerCase();
-  return { reference, gatewayStatus };
+  const gatewayStatus = (params.get("status") || "").toLowerCase();
+  // a portal course bought online: the learner is already enrolled and can start at once
+  const courseBought = params.get("kind") === "course" && /^\d{1,6}$/.test(params.get("course") || "");
+  return { reference, gatewayStatus, courseBought };
 }
 
 export default function PaymentStatus({ outcome = "success", onNavigate }) {
-  const { reference, gatewayStatus } = readPaymentParams();
+  const { reference, gatewayStatus, courseBought } = readPaymentParams();
   // A gateway may send users to the success URL with a non-paid status (e.g. cancelled)
   const failedStatuses = ["failed", "failure", "cancelled", "canceled", "expired"];
   const isSuccess = outcome === "success" && !failedStatuses.includes(gatewayStatus);
@@ -43,7 +45,12 @@ export default function PaymentStatus({ outcome = "success", onNavigate }) {
 
         <h1 className="page-status-title">{isSuccess ? "Payment successful" : "Payment not completed"}</h1>
 
-        {isSuccess ? (
+        {isSuccess && courseBought ? (
+          <p className="page-status-text">
+            Thank you! Your payment has been received and you are enrolled. Log in to the learning portal with the same
+            account to start your course. Your invoice is in My Learning.
+          </p>
+        ) : isSuccess ? (
           <p className="page-status-text">
             Thank you! Your payment has been received. You will get a confirmation on your registered email or WhatsApp
             within 24 hours, and your program access details within 48 hours.
@@ -64,7 +71,11 @@ export default function PaymentStatus({ outcome = "success", onNavigate }) {
         )}
 
         <div className="page-status-actions">
-          {isSuccess ? (
+          {isSuccess && courseBought ? (
+            <a href="/courses#learn" className="btn btn-primary">
+              Start learning
+            </a>
+          ) : isSuccess ? (
             <a href="/" className="btn btn-primary" onClick={(e) => go(e, "/")}>
               Back to homepage
             </a>

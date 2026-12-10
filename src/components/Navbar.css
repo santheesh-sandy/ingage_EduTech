@@ -1189,3 +1189,41 @@
     right: 8px;
   }
 }
+
+/* Phones / touch: 40px search button so it is easy to tap */
+@media (max-width: 767px), (pointer: coarse) {
+  .nav-search-icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* Courses page: learning portal menu and Log in / Log out in this header (see Navbar.jsx, LearningPortal.jsx) */
+.nav-login-portal {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+.nav-login-portal span {
+  white-space: nowrap;
+}
+.nav-portal-link .nav-link-text {
+  white-space: nowrap;
+}
+/* the portal menu adds 2–4 links: tighter spacing on laptop widths so Log in / Log out stays in view */
+@media (min-width: 1201px) and (max-width: 1439px) {
+  .navbar-on-portal .navbar-nav-center {
+    gap: 2px;
+  }
+  .navbar-on-portal .nav-pill-link {
+    padding: 6px 5px;
+    font-size: 10.5px;
+    letter-spacing: 0.01em;
+  }
+}
+
+/* Dashboard mode (student / admin dashboard open on /courses): only the dashboard shows */
+/* student / admin dashboard: only the dashboard shows (LearningPortal fills the screen) */
+body.lms-dash .navbar-floating-wrapper,
+body.lms-dash .footer-corporate-root { display: none !important; }
+body.lms-dash .learning-portal { margin-top: 0; height: 100vh; height: 100dvh; border-bottom: 0; }

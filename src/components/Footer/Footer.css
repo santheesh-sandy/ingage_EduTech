@@ -601,3 +601,28 @@
     transform: none !important;
   }
 }
+
+/* Touch devices / phones: give footer links a comfortable tap area (~40px+)
+   without changing the visual rhythm much (row gap shrinks to compensate). */
+@media (max-width: 767px), (pointer: coarse) {
+  .footer-links-list {
+    gap: 2px;
+  }
+
+  .footer-nav-anchor {
+    min-height: 40px;
+  }
+
+  .c-item-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+
+  .footer-legal-nav .utility-link,
+  .utility-help-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+}

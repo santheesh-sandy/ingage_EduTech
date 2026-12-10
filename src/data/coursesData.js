@@ -55,15 +55,6 @@ export const GOOGLE_COURSES_LIST = [
     description:
       "Build practical cloud engineering skills with Google Cloud Platform, including cloud architecture, networking, Compute Engine, storage, security, and scalable cloud infrastructure.",
     projectsSummary: "Compute Engine, VPC Peering & Cloud Storage Architectures",
-    technologies: [
-      "Google Cloud Platform",
-      "Compute Engine",
-      "Cloud Storage",
-      "VPC",
-      "IAM",
-      "Cloud Monitoring",
-      "Cloud Infrastructure",
-    ],
     skills: [
       "Google Cloud Platform",
       "Compute Engine",
@@ -375,14 +366,6 @@ export const GOOGLE_COURSES_LIST = [
     description:
       "Build a strong foundation in cloud computing concepts, Google Cloud services, virtualization, storage, networking, security, and core cloud architecture.",
     projectsSummary: "Virtualization, Cloud Storage & Network Management",
-    technologies: [
-      "Cloud Computing",
-      "Google Cloud",
-      "Virtualization",
-      "Cloud Storage",
-      "Cloud Networking",
-      "Cloud Security",
-    ],
     skills: [
       "Cloud Computing",
       "Google Cloud",
@@ -681,14 +664,6 @@ export const GOOGLE_COURSES_LIST = [
     description:
       "Learn the foundations of generative AI and explore how modern AI models can generate text, images, code, and intelligent solutions for real-world applications.",
     projectsSummary: "Prompt Engineering, LLM Fine-Tuning & Multi-Modal Apps",
-    technologies: [
-      "Generative AI",
-      "Large Language Models",
-      "Prompt Engineering",
-      "AI Applications",
-      "Machine Learning",
-      "Model Evaluation",
-    ],
     skills: [
       "Generative AI",
       "Large Language Models",
@@ -995,14 +970,6 @@ export const GOOGLE_COURSES_LIST = [
     description:
       "Develop practical cybersecurity skills covering threat detection, network security, vulnerability assessment, security monitoring, incident response, and protecting modern digital infrastructure.",
     projectsSummary: "SIEM Threat Analysis, Security Monitoring & Incident Response",
-    technologies: [
-      "Cybersecurity",
-      "Network Security",
-      "Threat Detection",
-      "SIEM",
-      "Security Operations",
-      "Incident Response",
-    ],
     skills: [
       "Cybersecurity",
       "Network Security",
@@ -1309,14 +1276,6 @@ export const GOOGLE_COURSES_LIST = [
     description:
       "Learn how to collect, clean, analyze, visualize, and interpret data to turn raw information into meaningful business insights and data-driven decisions.",
     projectsSummary: "Data Cleansing, SQL Queries & Executive Dashboards",
-    technologies: [
-      "SQL",
-      "Python",
-      "BigQuery",
-      "Data Visualization",
-      "Statistics",
-      "Data Analytics",
-    ],
     skills: [
       "SQL",
       "Python",

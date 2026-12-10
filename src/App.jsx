@@ -23,7 +23,6 @@ import "./App.css";
 const pageImports = {
   coe: () => import("./pages/CenterOfExcellence"),
   careers: () => import("./pages/CareersPage"),
-  internships: () => import("./pages/InternshipPage"),
   courses: () => import("./pages/CoursesPage"),
   courseDetail: () => import("./pages/CourseDetailPage"),
   projectBasedDetail: () => import("./pages/ProjectBasedCourseDetailPage"),
@@ -39,7 +38,6 @@ const pageImports = {
 
 const CenterOfExcellencePage = lazy(pageImports.coe);
 const CareersPage = lazy(pageImports.careers);
-const InternshipPage = lazy(pageImports.internships);
 const CoursesPage = lazy(pageImports.courses);
 const CourseDetailPage = lazy(pageImports.courseDetail);
 const ProjectBasedCourseDetailPage = lazy(pageImports.projectBasedDetail);
@@ -58,14 +56,22 @@ const ROUTE_KEYS = {
   "/login": "login",
   "/center-of-excellence": "coe",
   "/careers": "careers",
-  "/internships": "internships",
-  "/internship": "internships",
+  // Internship details are for signed-in students: these open the Internships & Jobs tab of the student dashboard
+  // (the learning portal asks visitors to log in first; see LearningPortal.jsx PATH_HASH)
+  "/internships": "courses",
+  "/internship": "courses",
   "/hackathons": "hackathons",
   "/hackathon": "hackathons",
   "/webinar": "webinar",
   "/webinars": "webinar",
   "/workshop": "webinar",
   "/courses": "courses",
+  "/google-courses": "googleCourses",
+  "/college-registration": "courses",
+  "/career-readiness": "courses",
+  "/fee-payment": "courses",
+  "/set-password": "courses",
+  "/admin": "courses",
   "/course": "courses",
   "/about-us": "about",
   "/about": "about",
@@ -102,6 +108,7 @@ const PAGE_TITLES = {
   hackathons: "Hackathons",
   webinar: "Career Readiness Webinar",
   courses: "Courses & Certifications",
+  googleCourses: "InGage + Google Courses",
   about: "About Us",
   contact: "Contact Us",
   apply: "Apply Now",
@@ -114,6 +121,18 @@ const PAGE_TITLES = {
   notFound: "Page Not Found",
 };
 
+// /internships (links, bookmarks, Back): shown as /courses#internship, so the Courses page header and the student
+// dashboard behave exactly as for any other dashboard page
+function currentSitePath() {
+  if (typeof window === "undefined") return "/";
+  const p = normalizePath(window.location.pathname);
+  if (p === "/internships" || p === "/internship") {
+    window.history.replaceState(window.history.state, "", "/courses#internship");
+    return "/courses";
+  }
+  return p;
+}
+
 function PageLoader() {
   return (
     <div className="page-loader" role="status" aria-label="Loading page">
@@ -123,9 +142,7 @@ function PageLoader() {
 }
 
 function App() {
-  const [currentPath, setCurrentPath] = useState(() =>
-    typeof window !== "undefined" ? normalizePath(window.location.pathname) : "/"
-  );
+  const [currentPath, setCurrentPath] = useState(currentSitePath);
 
   // Configure manual browser scroll restoration to prevent unwanted scroll-up animations on route transitions
   useEffect(() => {
@@ -136,14 +153,25 @@ function App() {
 
   const handleNavigate = useCallback((path) => {
     if (typeof window === "undefined") return;
-    if (
-      path === PORTAL_LOGIN_URL ||
-      path === "/login" ||
-      path.startsWith("http://") ||
-      path.startsWith("https://")
-    ) {
-      window.location.assign(path === "/login" ? PORTAL_LOGIN_URL : path);
+    // Log in: open the Courses page and its login on this website
+    if (path === PORTAL_LOGIN_URL || path === "/login") {
+      try {
+        sessionStorage.setItem("lms-auth-pending", "1");
+      } catch {
+        /* storage blocked */
+      }
+      path = "/courses";
+    } else if (path.startsWith("http://") || path.startsWith("https://")) {
+      window.location.assign(path);
       return;
+    }
+    // Internships: the student dashboard on the Courses page (log in first). Already on the Courses page, the portal
+    // there is told directly (its address does not change the frame).
+    if (/^\/internships?\/?$/.test(path)) {
+      path = "/courses#internship";
+      if (normalizePath(window.location.pathname) === "/courses") {
+        window.dispatchEvent(new CustomEvent("lms-cmd", { detail: { go: "#internship" } }));
+      }
     }
     if (path.startsWith(PROGRAMS_PATH.replace(/\/$/, ""))) {
       window.location.assign(path);
@@ -160,7 +188,7 @@ function App() {
 
   useEffect(() => {
     const onPopState = () => {
-      setCurrentPath(normalizePath(window.location.pathname));
+      setCurrentPath(currentSitePath());
       window.scrollTo({ top: 0, left: 0, behavior: "auto" });
       if (window.location.hash) scrollToId(window.location.hash.slice(1));
     };
@@ -208,9 +236,16 @@ function App() {
     }
   }, [routeKey, isCourseDetailPage, courseSlug]);
 
+  // /login opened directly: show the Courses page with its login (on this website)
   useEffect(() => {
     if (routeKey === "login") {
-      window.location.assign(PORTAL_LOGIN_URL);
+      try {
+        sessionStorage.setItem("lms-auth-pending", "1");
+      } catch {
+        /* storage blocked */
+      }
+      window.history.replaceState({}, "", "/courses");
+      setCurrentPath(normalizePath("/courses"));
     }
   }, [routeKey]);
 
@@ -218,7 +253,18 @@ function App() {
   useEffect(() => {
     const conn = navigator.connection;
     if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ""))) return;
-    const prefetch = () => Object.values(pageImports).forEach((load) => load().catch(() => {}));
+    const prefetch = () => {
+      Object.values(pageImports).forEach((load) => load().catch(() => {}));
+      // the learning portal on /courses is one large page (public/lms/index.html): fetch it into the browser cache
+      // ahead of time so Courses / Log in / Admin show it right away instead of a long "Loading courses…"
+      if (!document.querySelector("link[data-lms-prefetch]")) {
+        const link = document.createElement("link");
+        link.rel = "prefetch";
+        link.href = "/lms/index.html";
+        link.setAttribute("data-lms-prefetch", "");
+        document.head.appendChild(link);
+      }
+    };
     if ("requestIdleCallback" in window) {
       const id = window.requestIdleCallback(prefetch, { timeout: 5000 });
       return () => window.cancelIdleCallback(id);
@@ -261,9 +307,6 @@ function App() {
 
     switch (routeKey) {
       case "login":
-        if (typeof window !== "undefined") {
-          window.location.assign(PORTAL_LOGIN_URL);
-        }
         return <PageLoader />;
       case "apply":
         return <Apply onNavigate={handleNavigate} />;
@@ -271,12 +314,17 @@ function App() {
         return <AboutUs onNavigate={handleNavigate} />;
       case "courses":
         return <CoursesPage onNavigate={handleNavigate} />;
+      case "googleCourses":
+        // InGage + Google programs on their own page (the same catalog as on Home)
+        return (
+          <main className="google-courses-page">
+            <Courses onNavigate={handleNavigate} />
+          </main>
+        );
       case "coe":
         return <CenterOfExcellencePage onNavigateHome={() => handleNavigate("/")} />;
       case "careers":
         return <CareersPage onNavigate={handleNavigate} />;
-      case "internships":
-        return <InternshipPage onNavigate={handleNavigate} />;
       case "hackathons":
         return <Hackathons onNavigate={handleNavigate} />;
       case "webinar":

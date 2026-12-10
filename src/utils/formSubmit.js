@@ -1,5 +1,8 @@
 // Shared delivery for every enquiry / application form on the site.
 //
+// With VITE_API_URL (the InGage backend, e.g. https://api.ingageedutech.com) every form is saved on the backend
+// (POST /api/forms → MongoDB, staff get an email; a program registration also gets a CCAvenue payment link).
+//
 // Set VITE_FORM_ENDPOINT (and VITE_FORM_ACCESS_KEY if your provider needs one) at build
 // time to POST submissions to a form backend such as Formspree, Getform or Web3Forms.
 // Without an endpoint the form falls back to opening the visitor's email app with a
@@ -8,6 +11,38 @@ import { CONTACT_EMAIL } from "../config/site";
 
 const ENDPOINT = (import.meta.env.VITE_FORM_ENDPOINT || "").trim();
 const ACCESS_KEY = (import.meta.env.VITE_FORM_ACCESS_KEY || "").trim();
+export const API_URL = (import.meta.env.VITE_API_URL || "").trim().replace(/\/+$/, "");
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).replace(/^data:[^,]*,/, ""));
+    r.onerror = () => reject(r.error || new Error("Could not read the file"));
+    r.readAsDataURL(file);
+  });
+}
+
+async function submitToApi({ type, subject, fields, file }) {
+  const clean = {};
+  for (const [label, value] of Object.entries(fields)) {
+    const text = String(value ?? "").trim();
+    if (text) clean[label] = text;
+  }
+  const body = { type, subject, page: window.location.pathname, fields: clean };
+  if (file) body.attachment = { name: file.name, type: file.type, data: await fileToBase64(file) };
+  const res = await fetch(`${API_URL}/api/forms`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify(body),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(json.message || `Submission failed (${res.status})`);
+    err.status = res.status;
+    throw err;
+  }
+  return { via: "endpoint", id: json.id, payUrl: json.payment?.payUrl || "" };
+}
 
 export { CONTACT_EMAIL };
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
@@ -65,15 +100,18 @@ function buildMailto(subject, fields, file) {
 /**
  * Deliver a form submission.
  * @param {object} opts
+ * @param {string} [opts.type]  contact | apply | career | internship | course_enquiry | coe | program_registration
  * @param {string} opts.subject  Email / notification subject line
  * @param {Record<string, string>} opts.fields  Human-readable label -> value
  * @param {File|null} [opts.file]  Optional attachment
  * @param {string} [opts.honeypot]  Value of the hidden anti-spam field
- * @returns {Promise<{ via: "endpoint" | "email" }>}
+ * @returns {Promise<{ via: "endpoint" | "email", payUrl?: string }>}
  */
-export async function submitForm({ subject, fields, file = null, honeypot = "" }) {
+export async function submitForm({ type = "other", subject, fields, file = null, honeypot = "" }) {
   // Bots fill every field, including the hidden one. Pretend success and drop it.
   if (honeypot) return { via: "endpoint" };
+
+  if (API_URL) return submitToApi({ type, subject, fields, file });
 
   if (!ENDPOINT) {
     window.location.href = buildMailto(subject, fields, file);

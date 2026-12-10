@@ -23,9 +23,10 @@ import { getCourseDetailsData } from "../data/courseDetails";
 import PricingCard from "../components/PricingCard";
 import CourseHeroLanding from "../components/CourseHeroLanding";
 import CourseDetailFlow from "../components/CourseDetailFlow/CourseDetailFlow";
-import { PORTAL_LOGIN_URL } from "../config/site";
 import { JOB_ROLE_HERO_DATA, JOB_ROLE_PROGRAM_PATHS, ALL_JOB_ROLE_TRACKS } from "./courseDetailTracks";
 import "./CourseDetailPage.css";
+
+const FEE_PAYMENT_URL = "/fee-payment";
 
 // Official Google-Branded Multi-Color SVG Course Logos
 export const GoogleCloudOfficialLogo = ({ size = 32, className = "" }) => (
@@ -1009,11 +1010,18 @@ export default function CourseDetailPage({ slug, onNavigate }) {
     navigateTo("/apply");
   };
 
+  // "Sign Up to Continue": sign up / log in, then Registration & payment (QR) with this course picked
   const handleLoginRedirect = () => {
+    const title = (PROGRAM_PATHS.find((p) => p.id === activeProgramView) || {}).name || heroData?.title || "";
+    try {
+      sessionStorage.setItem("lms-regn", title);
+    } catch {
+      /* storage blocked */
+    }
     if (onNavigate) {
-      onNavigate(PORTAL_LOGIN_URL);
+      onNavigate(FEE_PAYMENT_URL);
     } else {
-      window.location.assign(PORTAL_LOGIN_URL);
+      window.location.assign(FEE_PAYMENT_URL);
     }
   };
 
@@ -1041,7 +1049,7 @@ export default function CourseDetailPage({ slug, onNavigate }) {
             <button
               type="button"
               className="breadcrumb-back-btn"
-              onClick={() => navigateTo("/courses")}
+              onClick={() => navigateTo("/google-courses")}
               aria-label="Back to all courses"
             >
               <ArrowLeft size={16} />

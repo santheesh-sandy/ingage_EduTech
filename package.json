@@ -11,11 +11,21 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint src",
-    "sync-lms": "node scripts/sync-lms.mjs"
+    "sync-lms": "node scripts/sync-lms.mjs",
+    "zip:godaddy": "node scripts/make-upload-zip.mjs",
+    "lms": "npm --prefix portal run build && node scripts/sync-lms.mjs",
+    "backend": "npm --prefix backend start",
+    "backend:seed": "npm --prefix backend run seed",
+    "test:backend": "npm --prefix backend test",
+    "test:portal": "npm --prefix portal test",
+    "backend:setup": "npm --prefix backend run setup"
   },
   "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
     "i18next": "^26.4.2",
     "lucide-react": "^1.16.0",
+    "mongodb": "^7.10.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-i18next": "^17.0.13"

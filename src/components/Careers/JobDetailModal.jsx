@@ -74,6 +74,7 @@ export default function JobDetailModal({ job, onClose }) {
     setIsSubmitting(true);
     try {
       const { via } = await submitForm({
+        type: "career",
         subject: `Job Application – ${job.title} – ${formData.fullName}`,
         honeypot,
         file: formData.resumeFile,

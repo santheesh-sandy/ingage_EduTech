@@ -4,6 +4,18 @@
   'use strict';
   var d = w.document;
   try { if (w.self === w.top) return; } catch (e) { /* other-origin parent: framed */ }
+
+  // One header from the very first paint: the portal's own bar and footer were only hidden once embed.js ran at the
+  // end of this 3 MB page, so both headers showed while it loaded. Mark the page as embedded now and hide them inline
+  // (embed.css repeats these rules once it loads).
+  d.documentElement.classList.add('emb');
+  var hide = d.createElement('style');
+  hide.textContent = 'html.emb body>header,html.emb body>footer{display:none!important}';
+  (d.head || d.documentElement).appendChild(hide);
+  // tell the Courses page the portal can be shown as soon as its HTML is parsed (not after every image and CDN file)
+  d.addEventListener('DOMContentLoaded', function () {
+    try { w.parent.postMessage({ type: 'lms-ready' }, w.location.origin); } catch (e) { /* no parent */ }
+  });
   // Portal pages are #sections (#learn, #courses …). The browser's jump to a #section (also when the same #hash is set
   // again, which fires no hashchange) scrolls the Courses page around the portal as well. A scroll margin on the
   // sections equal to "portal top on the page + portal bar" makes that jump land with the portal right under the site

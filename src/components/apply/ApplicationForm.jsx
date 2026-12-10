@@ -136,6 +136,7 @@ export default function ApplicationForm({
     setIsSubmitting(true);
     try {
       const { via } = await submitForm({
+        type: "apply",
         subject: `Job Application – ${role.title} – ${formData.fullName}`,
         honeypot,
         file: formData.resumeFile,

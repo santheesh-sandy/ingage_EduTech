@@ -1,0 +1,73 @@
+# Apache / cPanel config for ingageedutech.com (copied into dist/ by `npm run build`).
+# Both https://ingageedutech.com and https://www.ingageedutech.com serve this same site.
+
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+
+# React routes (/privacy-policy, /terms-and-conditions, /courses/..., etc.) are not real files.
+# FallbackResource (mod_dir, always available) hands any path that isn't a real file or folder
+# to the React app, so links opened directly - new tab, incognito, shared, refreshed - work.
+# This works even on hosting where mod_rewrite is disabled; the rewrite block below is a bonus.
+FallbackResource /index.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Force HTTPS on both https://ingageedutech.com and https://www.ingageedutech.com, keeping whichever host was
+  # requested (GoDaddy cPanel: run AutoSSL first so both names have a certificate). mod_rewrite expands
+  # %{HTTP_HOST} on every Apache version; the old mod_alias "Redirect" form did not on all of them.
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301,NE]
+
+  # Real files and folders (assets, videos, /google-certified-career-programs/...) are served as-is
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Every other path (/courses, /about-us, ...) is a React route
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+# Smaller downloads: the learning portal (/lms/index.html, about 3 MB) shrinks to well under 1 MB with gzip
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json image/svg+xml application/xml
+</IfModule>
+
+# File types some shared hosts do not know yet
+<IfModule mod_mime.c>
+  AddType image/webp .webp
+  AddType image/avif .avif
+  AddType video/mp4 .mp4
+  AddType application/manifest+json .webmanifest
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" "expr=%{HTTPS} == 'on'"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  # Content Security Policy: which hosts pages may load from (same as public/_headers and vercel.json; keep the three in step)
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://images.unsplash.com; media-src 'self'; connect-src 'self' https:; frame-src 'self' https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+  # the learning portal uses inline scripts and jsDelivr, and opens CCAvenue and S3
+  <If "%{REQUEST_URI} =~ m#^/lms/#">
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https:; frame-ancestors 'self'"
+  </If>
+
+  <FilesMatch "^index\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # the learning portal: always the newest version, so fixes and Admin changes reach learners at once
+  <If "%{REQUEST_URI} =~ m#^/lms/#">
+    Header set Cache-Control "no-cache"
+  </If>
+  <If "%{REQUEST_URI} =~ m#^/static/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  <If "%{REQUEST_URI} =~ m#^/(assets|images|videos)/#">
+    Header set Cache-Control "public, max-age=604800, stale-while-revalidate=86400"
+  </If>
+</IfModule>

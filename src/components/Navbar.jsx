@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Search,
@@ -12,13 +12,12 @@ import {
   Award,
   Users,
   Mail,
-  Layers,
 } from "lucide-react";
 import BrandLogo from "./common/BrandLogo";
 import CoursesMegaMenu, { JobReadyTrainingLogo, ProjectBasedLearningLogo, GoogleOfficialLogo } from "./CoursesMegaMenu";
 import { useSearch } from "../context/SearchContext";
 import { coursesMegaMenuData } from "../data/coursesMegaMenuData";
-import { PORTAL_LOGIN_URL } from "../config/site";
+import { CoursesHoverMenu, CoursesMobileList } from "./CoursesHoverMenu";
 import "./Navbar.css";
 
 // 1. Official Career Track Logo (Stepping-Up Career Icon)
@@ -349,6 +348,27 @@ function InGageOfficialLogo({ className = "" }) {
   );
 }
 
+// Portal menu shown before the Courses page has been opened in this browser
+const LMS_MENU_DEFAULT = {
+  links: [],
+  auth: "Log in",
+};
+function readLmsMenu() {
+  try {
+    const m = JSON.parse(localStorage.getItem("lms-menu") || "null");
+    return m && Array.isArray(m.links) ? m : null;
+  } catch {
+    return null;
+  }
+}
+
+// The three public forms (LearningPortal.jsx PATH_HASH): shown without the site header and footer
+const FORM_PATHS = ["/college-registration", "/career-readiness", "/fee-payment", "/set-password"];
+const FORM_HASHES = ["#college-registration", "#career-readiness", "#register", "#set-password"];
+
+// Courses opens the learning portal directly (no Courses dropdown). Set to true to bring the dropdown back.
+const COURSES_MENU = false;
+
 export default function Navbar({ currentPath = "/", onNavigate }) {
   const { t } = useTranslation();
   const { triggerScrollToMainSearch } = useSearch();
@@ -389,13 +409,74 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
   const isCoursesPage =
     currentPath === "/courses" ||
     currentPath === "/course" ||
+    currentPath === "/fee-payment" ||
     currentPath.startsWith("/courses/") ||
-    currentPath.startsWith("/course/");
+    currentPath.startsWith("/course/") ||
+    currentPath === "/google-courses";
   const isAboutPage = currentPath === "/about-us" || currentPath === "/about";
   const isContactPage = currentPath === "/contact-us" || currentPath === "/contact";
   const isApplyPage = currentPath === "/apply";
 
   const isAnyOpportunityActive = isCareersPage || isInternshipsPage || isHackathonsPage || isWebinarPage;
+
+  // Learning portal menu (public/lms, see LearningPortal.jsx): Internships, My Learning, Admin and
+  // Log in / Log out sit next to COURSES on every page. On the Courses page the portal reports its live menu; on other
+  // pages the last menu it reported is shown (saved by LearningPortal.jsx) and clicks open that part of /courses.
+  const onPortal = currentPath === "/courses" || currentPath === "/course";
+  const [lms, setLms] = useState(() => (typeof window !== "undefined" && window.__lmsState) || null);
+  const saved = readLmsMenu();
+  const menu = (onPortal && lms) || saved || LMS_MENU_DEFAULT;
+  useEffect(() => {
+    const onState = (e) => setLms(e.detail || null);
+    window.addEventListener("lms-state", onState);
+    return () => window.removeEventListener("lms-state", onState);
+  }, []);
+  const lmsCmd = (detail) => window.dispatchEvent(new CustomEvent("lms-cmd", { detail }));
+  const portalLinks =
+    Array.isArray(menu.links)
+      ? menu.links
+          // COURSES itself opens the portal (its landing page links to the full list), so no separate ALL COURSES
+          // Internships is the site's own INTERNSHIP link (it opens the student dashboard), not a second portal link;
+          // older saved menus still list the portal's
+          .filter((l) => l.href !== "#landing" && l.href !== "#courses" && !/^#internships?$/.test(l.href))
+          .map((l) => ({
+            ...l,
+            label: String(l.label).toUpperCase(),
+            icon: { "#internship": Briefcase, "#internships": Briefcase, "#learn": Award, "#admin": Users }[l.href],
+          }))
+      : [];
+  const portalHash = onPortal && lms ? lms.hash : "";
+  // Student / admin dashboard open on /courses: the site header and footer are hidden (Navbar.css) and the portal fills
+  // the screen; the dashboard has its own sidebar with Log out, which returns to the website
+  const dashMode = (portalHash === "#learn" || portalHash === "#admin") && /out/i.test((lms && lms.auth) || "");
+  // College registration, Career Readiness and Fee payment are shared as stand-alone form links: no site header or
+  // footer around them (each form has its own small logo that links back to the website)
+  const formPage = FORM_PATHS.includes(currentPath) || FORM_HASHES.includes(portalHash);
+  const bare = dashMode || formPage;
+  useEffect(() => {
+    document.body.classList.toggle("lms-dash", bare);
+    return () => document.body.classList.remove("lms-dash");
+  }, [bare]);
+  const portalActive = portalLinks.some((l) => l.href === portalHash);
+  const authLabel = menu.auth || "Log in";
+  const goPortal = (e, href) => {
+    e.preventDefault();
+    setMobileMenuOpen(false);
+    if (onPortal) lmsCmd({ go: href });
+    else if (onNavigate) onNavigate(href === "#landing" ? "/courses" : `/courses${href}`);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  // Log in / Log out: on other pages, open the Courses page and run it there
+  const portalAuth = () => {
+    setMobileMenuOpen(false);
+    if (onPortal) return lmsCmd({ auth: true });
+    try {
+      sessionStorage.setItem("lms-auth-pending", "1");
+    } catch {
+      /* storage blocked */
+    }
+    if (onNavigate) onNavigate("/courses");
+  };
 
   // Auto-expand mobile accordions if on corresponding pages
   useEffect(() => {
@@ -585,7 +666,9 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
     setCoursesDropdownOpen(false);
 
     if (link.path === "/courses") {
-      if (onNavigate) onNavigate("/courses");
+      // already on the Courses page: back to the portal landing page
+      if (onPortal) goPortal(e, "#landing");
+      else if (onNavigate) onNavigate("/courses");
     } else if (link.path === "/center-of-excellence") {
       if (onNavigate) onNavigate("/center-of-excellence");
     } else if (link.path === "/careers") {
@@ -619,7 +702,7 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
   };
 
   return (
-    <header ref={headerRef} className={`navbar-floating-wrapper ${scrolled ? "scrolled" : ""}`}>
+    <header ref={headerRef} className={`navbar-floating-wrapper ${scrolled ? "scrolled" : ""} ${portalLinks.length ? "navbar-on-portal" : ""} ${dashMode ? "navbar-dash" : ""}`}>
       <div className="navbar-pill-container">
         {/* Left: InGage EduTech Brand Lockup */}
         <a
@@ -639,7 +722,7 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
         <nav className="navbar-nav-center" aria-label="Main Navigation">
           {navLinks.map((link) => {
             // Dropdown Menu Item (Courses)
-            if (link.key === "courses") {
+            if (link.key === "courses" && COURSES_MENU) {
               return (
                 <div
                   key={link.key}
@@ -740,22 +823,45 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
             }
 
             const isActive =
-              (link.path === "/courses" && isCoursesPage) ||
+              (link.path === "/courses" && isCoursesPage && !portalActive) ||
               (link.path === "/center-of-excellence" && isCoEPage) ||
               (link.path === "/about-us" && isAboutPage) ||
               (link.path === "/contact-us" && isContactPage) ||
               (link.path === "/" && !isCoEPage && !isCareersPage && !isInternshipsPage && !isHackathonsPage && !isWebinarPage && !isCoursesPage && !isAboutPage && !isContactPage && !isApplyPage && link.targetId === "home");
 
             return (
-              <a
-                key={link.key}
-                href={link.path}
-                className={`nav-pill-link ${isActive ? "nav-pill-active" : ""}`}
-                onClick={(e) => handleLinkClick(e, link)}
-              >
-                <span className="nav-link-text">{link.label}</span>
-                {isActive && <span className="nav-active-bar" aria-hidden="true" />}
-              </a>
+              <Fragment key={link.key}>
+                {link.key === "courses" ? (
+                  <CoursesHoverMenu
+                    label={link.label}
+                    active={isActive}
+                    onPortal={onPortal}
+                    onNavigate={onNavigate}
+                    onCoursesClick={(e) => handleLinkClick(e, link)}
+                  />
+                ) : (
+                  <a
+                    href={link.path}
+                    className={`nav-pill-link ${isActive ? "nav-pill-active" : ""}`}
+                    onClick={(e) => handleLinkClick(e, link)}
+                  >
+                    <span className="nav-link-text">{link.label}</span>
+                    {isActive && <span className="nav-active-bar" aria-hidden="true" />}
+                  </a>
+                )}
+                {link.key === "courses" &&
+                  portalLinks.map((l) => (
+                    <a
+                      key={l.href}
+                      href={`/courses${l.href}`}
+                      className={`nav-pill-link nav-portal-link ${portalHash === l.href ? "nav-pill-active" : ""}`}
+                      onClick={(e) => goPortal(e, l.href)}
+                    >
+                      <span className="nav-link-text">{l.label}</span>
+                      {portalHash === l.href && <span className="nav-active-bar" aria-hidden="true" />}
+                    </a>
+                  ))}
+              </Fragment>
             );
           })}
         </nav>
@@ -772,9 +878,9 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
             <Search size={18} className="navbar-search-icon" />
           </button>
 
-          <a href={PORTAL_LOGIN_URL} className="nav-login-btn">
-            <span>Login</span>
-          </a>
+          <button type="button" className="nav-login-btn nav-login-portal" onClick={portalAuth}>
+            <span>{authLabel}</span>
+          </button>
 
           {/* Mobile Hamburger Button */}
           <button
@@ -800,7 +906,7 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
               const IconComponent = link.icon;
 
               // Mobile Courses Accordion
-              if (link.key === "courses") {
+              if (link.key === "courses" && COURSES_MENU) {
                 return (
                   <div key={link.key} className="mobile-nav-accordion-group">
                     <button
@@ -1019,34 +1125,52 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
               }
 
               const isActive =
-                (link.path === "/courses" && isCoursesPage) ||
+                (link.path === "/courses" && isCoursesPage && !portalActive) ||
                 (link.path === "/center-of-excellence" && isCoEPage) ||
                 (link.path === "/about-us" && isAboutPage) ||
                 (link.path === "/contact-us" && isContactPage) ||
                 (link.path === "/" && !isCoEPage && !isCareersPage && !isInternshipsPage && !isHackathonsPage && !isWebinarPage && !isCoursesPage && !isAboutPage && !isContactPage && !isApplyPage && link.targetId === "home");
 
               return (
-                <a
-                  key={link.key}
-                  href={link.path}
-                  className={`mobile-nav-link ${isActive ? "nav-link-active" : ""}`}
-                  onClick={(e) => handleLinkClick(e, link)}
-                >
-                  <span className="mobile-nav-btn-text">
-                    {IconComponent && <IconComponent size={17} className="mobile-nav-prefix-icon" />}
-                    <span className="mobile-nav-label-text">{link.label}</span>
-                  </span>
-                </a>
+                <Fragment key={link.key}>
+                  <a
+                    href={link.path}
+                    className={`mobile-nav-link ${isActive ? "nav-link-active" : ""}`}
+                    onClick={(e) => handleLinkClick(e, link)}
+                  >
+                    <span className="mobile-nav-btn-text">
+                      {IconComponent && <IconComponent size={17} className="mobile-nav-prefix-icon" />}
+                      <span className="mobile-nav-label-text">{link.label}</span>
+                    </span>
+                  </a>
+                  {link.key === "courses" && (
+                    <CoursesMobileList onPortal={onPortal} onNavigate={onNavigate} onDone={() => setMobileMenuOpen(false)} />
+                  )}
+                  {link.key === "courses" &&
+                    portalLinks.map((l) => (
+                      <a
+                        key={l.href}
+                        href={`/courses${l.href}`}
+                        className={`mobile-nav-link mobile-nav-portal-link ${portalHash === l.href ? "nav-link-active" : ""}`}
+                        onClick={(e) => goPortal(e, l.href)}
+                      >
+                        <span className="mobile-nav-btn-text">
+                          {l.icon && <l.icon size={17} className="mobile-nav-prefix-icon" />}
+                          <span className="mobile-nav-label-text">{l.label}</span>
+                        </span>
+                      </a>
+                    ))}
+                </Fragment>
               );
             })}
           </nav>
 
           {/* Bottom Bar: Compact Premium Login CTA */}
           <div className="mobile-nav-bottom-cta">
-            <a href={PORTAL_LOGIN_URL} className="mobile-nav-login-btn">
-              <span>LOGIN</span>
+            <button type="button" className="mobile-nav-login-btn nav-login-portal" onClick={portalAuth}>
+              <span>{authLabel.toUpperCase()}</span>
               <ArrowRight size={14} className="login-arrow-icon" />
-            </a>
+            </button>
           </div>
         </div>
       </div>

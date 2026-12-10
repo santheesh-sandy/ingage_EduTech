@@ -1,0 +1,34 @@
+{
+  "name": "ingage-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "InGage EduTech backend: Node.js + Express + MongoDB (Mongoose): accounts, courses, S3 videos, CCAvenue payments, files, AI chat.",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test test/*.test.js",
+    "make-admin": "node scripts/make-admin.js",
+    "dev:memory": "node scripts/dev-memory.js",
+    "seed": "node scripts/seed-courses.js",
+    "postman": "node scripts/make-postman.js",
+    "setup": "node scripts/setup-db.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1188.0",
+    "@aws-sdk/s3-request-presigner": "^3.1188.0",
+    "bcryptjs": "^2.4.3",
+    "express": "^4.22.3",
+    "jsonwebtoken": "^9.0.3",
+    "mongodb": "^6.22.0",
+    "mongoose": "^8.24.13",
+    "nodemailer": "^6.10.1"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^10.4.3"
+  }
+}

@@ -202,6 +202,7 @@ export default function ContactUs({ onNavigate }) {
     setIsSubmitting(true);
     try {
       const { via } = await submitForm({
+        type: "contact",
         subject: `Website Enquiry – ${formData.enquiryType}`,
         honeypot,
         file: attachmentFile,

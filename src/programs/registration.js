@@ -1,8 +1,8 @@
 // Shared behaviour for every Google program registration page (vanilla JS).
 // Each page sets <body data-program-name="…"> and marks its free-course options with data attributes.
-import { submitForm, isValidEmail, SUBMIT_ERROR_MESSAGE } from "../utils/formSubmit";
+import { submitForm, isValidEmail, SUBMIT_ERROR_MESSAGE, API_URL } from "../utils/formSubmit";
 
-// Optional: an online payment page (e.g. a Razorpay/PayU payment link) visitors go to after registering
+// Optional: an online payment page (e.g. a CCAvenue payment link) visitors go to after registering
 const PAYMENT_URL = (() => {
   const raw = (import.meta.env.VITE_PROGRAM_PAYMENT_URL || "").trim();
   try {
@@ -115,7 +115,9 @@ function field(name) {
   return (form?.elements[name]?.value || "").trim();
 }
 
-function showSuccess({ via, name, freeCourse }) {
+function showSuccess({ via, name, freeCourse, payUrl = "" }) {
+  // the backend's CCAvenue link for this registration wins over a fixed payment page
+  const PAY = payUrl || PAYMENT_URL;
   const panel = document.createElement("div");
   panel.className = "reg-success-panel";
   panel.setAttribute("role", "status");
@@ -136,16 +138,16 @@ function showSuccess({ via, name, freeCourse }) {
     text.textContent = `Your email app has opened with your registration for ${programName} + ${freeCourse}. Press Send to complete your registration.`;
   } else {
     title.textContent = `Registration received, ${name}!`;
-    text.textContent = PAYMENT_URL
+    text.textContent = PAY
       ? `Your seat in ${programName} with complimentary ${freeCourse} is reserved. Taking you to the secure ₹499 payment page…`
       : `Your seat in ${programName} with complimentary ${freeCourse} is reserved. Our team will contact you on WhatsApp and email with the ₹499 payment details and next steps.`;
   }
   panel.append(icon, title, text);
 
-  if (PAYMENT_URL) {
+  if (PAY) {
     const payLink = document.createElement("a");
     payLink.className = "btn-submit-main reg-success-pay";
-    payLink.href = PAYMENT_URL;
+    payLink.href = PAY;
     payLink.rel = "noopener";
     payLink.textContent = "Continue to payment – ₹499";
     panel.append(payLink);
@@ -155,8 +157,8 @@ function showSuccess({ via, name, freeCourse }) {
   panel.scrollIntoView({ behavior: "smooth", block: "center" });
   panel.focus({ preventScroll: true });
 
-  if (PAYMENT_URL && via !== "email") {
-    setTimeout(() => window.location.assign(PAYMENT_URL), 2500);
+  if (PAY && via !== "email") {
+    setTimeout(() => window.location.assign(PAY), 2500);
   }
 }
 
@@ -186,7 +188,8 @@ async function handleSubmit(event) {
   const freeCourse = courseName(freeCourseId);
   setSubmitting(true);
   try {
-    const { via } = await submitForm({
+    const { via, payUrl } = await submitForm({
+      type: "program_registration",
       subject: `Program Registration – ${programName} – ${name}`,
       honeypot: field("company_website"),
       fields: {
@@ -201,7 +204,7 @@ async function handleSubmit(event) {
         "Department": field("department"),
       },
     });
-    showSuccess({ via, name, freeCourse });
+    showSuccess({ via, name, freeCourse, payUrl });
   } catch {
     showFormError(SUBMIT_ERROR_MESSAGE);
     setSubmitting(false);
@@ -250,7 +253,8 @@ function init() {
 
   if (submitLabel) {
     // Without an online payment link the button only registers; payment details follow by WhatsApp/email
-    if (!PAYMENT_URL) submitLabel.textContent = "Submit Registration";
+    // (with the backend, VITE_API_URL, the payment link comes back with the registration when CCAvenue is set up)
+    if (!PAYMENT_URL && !API_URL) submitLabel.textContent = "Submit Registration";
     submitLabel.dataset.idleText = submitLabel.textContent;
   }
 

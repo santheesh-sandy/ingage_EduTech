@@ -6,6 +6,8 @@ import { COMPANY } from "../config/site";
 // footer and the Contact page show exactly the same business details.
 // ==========================================
 export const LAST_UPDATED_DATE = "25 September 2026";
+// The Privacy Policy page also carries the InGage Trainer app terms, so it has its own date
+const TRAINER_APP_TERMS_UPDATED = "19 November 2026";
 
 const OPERATOR = `${COMPANY.legalName}, operating as ${COMPANY.brandName}`;
 const ENTITY = `${COMPANY.legalName} (${COMPANY.brandName})`;
@@ -30,8 +32,8 @@ const numbered = (sections) => sections.map((s, i) => ({ ...s, number: String(i 
 export const privacyPolicyData = {
   title: "Privacy Policy",
   subtitle:
-    "Learn how InGage EduTech collects, uses, protects, and manages information when you use our website and services.",
-  lastUpdated: LAST_UPDATED_DATE,
+    "Learn how InGage EduTech collects, uses, protects, and manages information when you use our website, services, and the InGage Trainer app.",
+  lastUpdated: TRAINER_APP_TERMS_UPDATED,
   entity: ENTITY,
   sections: numbered([
     {
@@ -246,6 +248,102 @@ export const privacyPolicyData = {
         "If you have any concern or complaint about how your personal information is handled, or about any content on this website, you may contact our Grievance Officer. We acknowledge complaints within 48 hours and aim to resolve them within 30 days of receipt.",
       ],
       isGrievanceSection: true,
+    },
+    {
+      id: "ingage-trainer-app",
+      navLabel: "InGage Trainer App",
+      title: "InGage Trainer App – Terms and Conditions",
+      lead: `These terms apply to the InGage Trainer mobile app. Last updated: ${TRAINER_APP_TERMS_UPDATED}.`,
+      paragraphs: [
+        `These Terms and Conditions ("Terms") govern your use of the InGage Trainer mobile application ("the App"), operated by ${OPERATOR}. By logging in to or using the App, you confirm that you have read, understood and agree to these Terms. If you do not agree, please do not use the App.`,
+      ],
+      subsections: [
+        {
+          title: "1. About the App",
+          text: "InGage Trainer is a work tool used to run and monitor training sessions at colleges. Trainers upload session photos, student photos, attendance sheets and intervention reports. Team Leads and Coordinators use the App to monitor these uploads, as well as schedules, colleges, courses and trainers, in real time.",
+        },
+        {
+          title: "2. Eligibility and Accounts",
+          paragraphs: [
+            "Accounts are created and managed by your Coordinator or administrator. You cannot sign up on your own.",
+            "You must use the App only with the account issued to you. You are responsible for keeping your username and password confidential and for all activity under your account. Tell your Coordinator immediately if you think your account has been misused.",
+          ],
+        },
+        {
+          title: "3. Roles and Coordinator Monitoring",
+          paragraphs: [
+            "The App has three main roles: Trainer, Team Lead and Coordinator. Coordinators (and administrators) can create and manage colleges, courses, trainers and mappings, set schedules, and view and monitor the uploads, attendance and progress of all trainers assigned to them.",
+            "By using the App as a Trainer, you understand and agree that your Coordinator and Team Lead can view your uploads, upload status, timings, location stamps and related activity, for the purpose of monitoring session delivery, attendance and quality.",
+          ],
+        },
+        {
+          title: "4. Information We Collect",
+          text: "To provide the App, we collect and process:",
+          items: [
+            "Your name, username, mobile number and role.",
+            "Photos and documents you upload (session photos, student photos, attendance sheets and reports).",
+            "The time of each upload.",
+            "Your device location (GPS coordinates, address and map image) at the moment you take a geo-tagged photo.",
+          ],
+          textAfter: "Location is used only to stamp photos and to verify that a session took place at the right place and time. The App does not track your location in the background.",
+        },
+        {
+          title: "5. Permissions",
+          text: "The App may ask for access to your camera (to take photos), location (to geo-tag photos), storage or files (to choose attendance documents) and notifications (to remind you of upload windows). You can change these permissions in your device settings, but some features will not work without them.",
+        },
+        {
+          title: "6. Acceptable Use",
+          text: "You agree to use the App honestly and only for its intended work purpose. You must not:",
+          items: [
+            "Upload false, edited, misleading or unrelated photos or documents.",
+            "Use fake or mock GPS locations, or otherwise tamper with location, time or attendance data.",
+            "Share your login with anyone or log in as another person.",
+            "Upload content that is unlawful or offensive, or that infringes anyone's rights.",
+            "Attempt to access data you are not authorised to see, or interfere with the App or its servers.",
+          ],
+        },
+        {
+          title: "7. Photos of Students and Third Parties",
+          text: "You must take photos of students and college staff only as needed for the training programme, and only with the permission required by the college and by law. You must not use or share these photos for any other purpose.",
+        },
+        {
+          title: "8. Content and Ownership",
+          text: "Photos, documents and data you upload are made available to the organisation that runs the training programme and may be used for reporting, auditing and quality purposes. The App, its design and its software remain the property of its owner. You may not copy, modify or reverse engineer the App.",
+        },
+        {
+          title: "9. Privacy and Data Retention",
+          text: "We handle your information as described in this Privacy Policy, which is also available from the App's login screen. We keep data for as long as it is needed for the training programme and for legal or audit requirements. You may request deletion of your account and data using the \"Request account deletion\" link on the login screen.",
+        },
+        {
+          title: "10. Reminders and Notifications",
+          text: "The App can send reminders about upload windows. These are a convenience only; you remain responsible for completing your uploads on time.",
+        },
+        {
+          title: "11. Availability and Changes to the App",
+          text: "We try to keep the App available and accurate, but we do not guarantee that it will always be uninterrupted or error-free. Features may be changed, suspended or withdrawn at any time.",
+        },
+        {
+          title: "12. Suspension and Termination",
+          text: "Your Coordinator or administrator may suspend or remove your access at any time, including if you break these Terms or if your engagement with the programme ends.",
+        },
+        {
+          title: "13. Limitation of Liability",
+          text: "To the extent permitted by law, the owner of the App is not liable for indirect or consequential loss, for loss of data caused by device or network failures, or for uploads that fail or are delayed because of poor connectivity or location signal.",
+        },
+        {
+          title: "14. Changes to These Terms",
+          text: "We may update these Terms from time to time. The latest version is always available in the App and on this page. Continuing to use the App after a change means you accept the updated Terms.",
+        },
+        {
+          title: "15. Governing Law",
+          text: "These Terms are governed by the laws of India. Any dispute will be subject to the jurisdiction of the courts at the registered location of the organisation that operates the App.",
+        },
+        {
+          title: "16. Contact",
+          text: `For questions about these Terms, contact your Coordinator or write to us at ${COMPANY.email}.`,
+        },
+      ],
+      note: "By ticking \"I agree to the Terms and Conditions\" on the login screen and logging in, the user accepts these Terms.",
     },
     {
       id: "changes-to-policy",

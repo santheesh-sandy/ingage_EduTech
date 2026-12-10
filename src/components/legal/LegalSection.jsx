@@ -42,6 +42,12 @@ export default function LegalSection({ section, isLast = false, onNavigate }) {
           <div key={sIdx} className="legal-subsection-block">
             <h3 className="legal-subsection-title">{sub.title}</h3>
             {sub.text && <p className="legal-section-paragraph">{sub.text}</p>}
+            {sub.paragraphs &&
+              sub.paragraphs.map((para, pIdx) => (
+                <p key={pIdx} className="legal-section-paragraph">
+                  {para}
+                </p>
+              ))}
             {sub.items && (
               <ul className="legal-bullet-list">
                 {sub.items.map((item, iIdx) => (
@@ -51,6 +57,7 @@ export default function LegalSection({ section, isLast = false, onNavigate }) {
                 ))}
               </ul>
             )}
+            {sub.textAfter && <p className="legal-section-paragraph">{sub.textAfter}</p>}
           </div>
         ))}
 

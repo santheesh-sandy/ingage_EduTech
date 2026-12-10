@@ -2,9 +2,9 @@ import React, { useState } from "react";
 import { ChevronDown, Clock, Layers } from "lucide-react";
 
 export default function CourseModules({ data }) {
-  if (!data?.modulesSection) return null;
-  const { heading, subtitle, modules } = data.modulesSection;
   const [expandedIndex, setExpandedIndex] = useState(0);
+  if (!data?.modulesSection) return null;
+  const { heading, subtitle, modules = [] } = data.modulesSection;
 
   const toggleModule = (index) => {
     setExpandedIndex(expandedIndex === index ? -1 : index);
